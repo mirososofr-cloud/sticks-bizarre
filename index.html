@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
-  <head>
+<head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>Stickman PvP</title>
@@ -130,6 +130,7 @@
       <div class="row">
         <button class="ui-btn primary" onclick="openCharSelect('bot')">1P vs BOT</button>
         <button class="ui-btn" onclick="openCharSelect('2p')">2P LOCAL</button>
+        <button class="ui-btn" onclick="openCharSelect('net')">ONLINE</button>
       </div>
       <div class="row">
         <button class="ui-btn" id="diffEasyBtn" onclick="setBotDifficulty('easy')">BOT FÁCIL</button>
@@ -215,10 +216,7 @@ const MAX_HP = 200;
 
 const CHARACTERS = {
   ze: {
-    id: 'ze',
-    name: 'Zé do Tranco',
-    color: '#1d6ff2',
-    aura: null,
+    id: 'ze', name: 'Zé do Tranco', color: '#1d6ff2', aura: null,
     combo: [
       { cd: 18, win: 52, anim: 9,  kick: 0,  hand: 'left',  dmg: 10, kbX: 4.5,  kbY: -1.4, range: 86,  maxDy: 46, stun: 6,  shake: 2, sfx: 'jab1' },
       { cd: 24, win: 58, anim: 10, kick: 0,  hand: 'right', dmg: 10, kbX: 6.5,  kbY: -2.2, range: 94,  maxDy: 48, stun: 8,  shake: 4, sfx: 'jab2' },
@@ -226,10 +224,7 @@ const CHARACTERS = {
     ]
   },
   larp: {
-    id: 'larp',
-    name: 'Larpador',
-    color: '#8b5cf6',
-    aura: '#a855f7',
+    id: 'larp', name: 'Larpador', color: '#8b5cf6', aura: '#a855f7',
     combo: [
       { cd: 13, win: 52, anim: 7,  kick: 0, hand: 'right', dmg: 7,  kbX: 1.5,  kbY: -0.5, range: 88,  maxDy: 46, stun: 4,  shake: 1, sfx: 'jab1' },
       { cd: 14, win: 56, anim: 8,  kick: 0, hand: 'right', dmg: 8,  kbX: 1.9,  kbY: -0.7, range: 94,  maxDy: 48, stun: 5,  shake: 2, sfx: 'jab2' },
@@ -286,9 +281,7 @@ function loadHud() {
     };
   } catch { return cloneHud(defaultHud); }
 }
-
 function saveHud() { try { localStorage.setItem(HUD_STORAGE_KEY, JSON.stringify(hudState)); } catch {} }
-
 function applyHud() {
   document.getElementById('hudScale').value = hudState.scale;
   document.getElementById('hudAlpha').value = hudState.alpha;
@@ -300,7 +293,6 @@ function applyHud() {
     btn.style.setProperty('--btn-alpha', hudState.alpha);
   });
 }
-
 function toggleHudEditor() {
   hudEditing = !hudEditing;
   document.body.classList.toggle('editing-hud', hudEditing);
@@ -308,37 +300,29 @@ function toggleHudEditor() {
   document.getElementById('editHudBtn').classList.toggle('active', hudEditing);
   if (!hudEditing) saveHud();
 }
-
 function resetHud() { hudState = cloneHud(defaultHud); saveHud(); applyHud(); }
-
 function toggleFullscreen() {
   const el = document.documentElement;
   if (!document.fullscreenElement && el.requestFullscreen) el.requestFullscreen().catch(() => {});
   else if (document.exitFullscreen) document.exitFullscreen().catch(() => {});
 }
-
 function setBotDifficulty(diff) {
   botDifficulty = diff;
   document.getElementById('diffEasyBtn').classList.toggle('diff-active', diff === 'easy');
   document.getElementById('diffHardBtn').classList.toggle('diff-active', diff === 'hard');
 }
-
 function openCharSelect(m) {
   pendingMode = m;
   document.getElementById('menu').style.display = 'none';
   document.getElementById('gameover').style.display = 'none';
-  document.getElementById('p2SlotTitle').textContent = m === 'bot' ? 'BOT' : 'JOGADOR 2';
-  document.getElementById('charSelectTitle').textContent = m === 'bot' ? '1P vs BOT — ESCOLHA' : '2P LOCAL — ESCOLHA';
+  document.getElementById('p2SlotTitle').textContent = m === 'bot' ? 'BOT' : (m === 'net' ? 'RIVAL ONLINE' : 'JOGADOR 2');
+  document.getElementById('charSelectTitle').textContent =
+    m === 'bot' ? '1P vs BOT — ESCOLHA' : (m === 'net' ? 'ONLINE — ESCOLHA' : '2P LOCAL — ESCOLHA');
   syncCharSelectUI();
   drawPreviewIcons();
   document.getElementById('charSelect').style.display = 'flex';
 }
-
-function pickChar(slot, charId) {
-  selectedChars[slot] = charId;
-  syncCharSelectUI();
-}
-
+function pickChar(slot, charId) { selectedChars[slot] = charId; syncCharSelectUI(); }
 function syncCharSelectUI() {
   for (const slot of [1, 2]) {
     for (const id of ['ze', 'larp']) {
@@ -347,12 +331,8 @@ function syncCharSelectUI() {
     }
   }
 }
-
 function drawPreviewIcons() {
-  const pairs = [
-    ['prev_p1_ze', 'ze'], ['prev_p1_larp', 'larp'],
-    ['prev_p2_ze', 'ze'], ['prev_p2_larp', 'larp']
-  ];
+  const pairs = [['prev_p1_ze', 'ze'], ['prev_p1_larp', 'larp'], ['prev_p2_ze', 'ze'], ['prev_p2_larp', 'larp']];
   for (const [id, charId] of pairs) {
     const c = document.getElementById(id);
     if (!c) continue;
@@ -361,15 +341,12 @@ function drawPreviewIcons() {
     g.clearRect(0, 0, 44, 44);
     const cfg = CHARACTERS[charId];
     if (cfg.aura) {
-      g.beginPath();
-      g.arc(22, 24, 17, 0, Math.PI * 2);
-      g.fillStyle = 'rgba(168, 85, 247, 0.25)';
-      g.fill();
+      g.beginPath(); g.arc(22, 24, 17, 0, Math.PI * 2);
+      g.fillStyle = 'rgba(168, 85, 247, 0.25)'; g.fill();
     }
     drawHeadTo(g, 22, 25, 11, cfg.color, charId, 1, false);
   }
 }
-
 function ensureAudio() {
   if (!sfxEnabled) return null;
   const AC = window.AudioContext || window.webkitAudioContext;
@@ -378,20 +355,16 @@ function ensureAudio() {
   if (audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
   return audioCtx;
 }
-
 function toggleSfx() {
   sfxEnabled = !sfxEnabled;
   const btn = document.getElementById('sfxBtn');
   btn.textContent = sfxEnabled ? 'SOM: ON' : 'SOM: OFF';
   btn.classList.toggle('active', sfxEnabled);
 }
-
 function playHitSound(kind) {
   const ac = ensureAudio();
   if (!ac) return;
-  const now = ac.currentTime;
-  const osc = ac.createOscillator();
-  const gain = ac.createGain();
+  const now = ac.currentTime, osc = ac.createOscillator(), gain = ac.createGain();
   if (kind === 'jab1') {
     osc.type = 'triangle'; osc.frequency.setValueAtTime(240, now); osc.frequency.exponentialRampToValueAtTime(75, now + 0.065);
     gain.gain.setValueAtTime(0.22, now); gain.gain.exponentialRampToValueAtTime(0.001, now + 0.075);
@@ -414,34 +387,23 @@ function playHitSound(kind) {
     osc.connect(gain).connect(ac.destination); osc.start(now); osc.stop(now + 0.055);
   }
 }
-
 function resizeCanvasCss() {
   const vw = window.innerWidth, vh = window.innerHeight, r = W / H;
   let cw = vw, ch = vw / r;
   if (ch > vh) { ch = vh; cw = vh * r; }
   canvas.style.width = `${cw}px`; canvas.style.height = `${ch}px`;
 }
-
 function makeFighter(id, x, charId, isBot) {
   const cfg = CHARACTERS[charId] || CHARACTERS.ze;
   return {
-    id, charId: cfg.id, x, y: GROUND, vx: 0, vy: 0,
-    w: 36, standH: 78, crouchH: 46,
-    facing: id === 1 ? 1 : -1,
-    color: cfg.color, isBot,
-    hp: MAX_HP, power: 0,
-    crouch: false, dropTimer: 0, onGround: false,
-    atkCd: 0, atkAnim: 0, kickAnim: 0, lastHand: 'right',
-    comboStep: 0, comboTimer: 0,
-    hitCombo: 0, hitComboTimer: 0,
-    hurtAnim: 0, stunTimer: 0, kneelTimer: 0,
-    castTimer: 0, castType: null,
-    aiTimer: 0, aiDir: 0,
-    dashCd: 0, dashTimer: 0, dashDir: 0,
-    trail: []
+    id, charId: cfg.id, x, y: GROUND, vx: 0, vy: 0, w: 36, standH: 78, crouchH: 46,
+    facing: id === 1 ? 1 : -1, color: cfg.color, isBot, hp: MAX_HP, power: 0,
+    crouch: false, dropTimer: 0, onGround: false, atkCd: 0, atkAnim: 0, kickAnim: 0,
+    lastHand: 'right', comboStep: 0, comboTimer: 0, hitCombo: 0, hitComboTimer: 0,
+    hurtAnim: 0, stunTimer: 0, kneelTimer: 0, castTimer: 0, castType: null,
+    aiTimer: 0, aiDir: 0, dashCd: 0, dashTimer: 0, dashDir: 0, trail: []
   };
 }
-
 let p1 = makeFighter(1, 260, 'ze', false);
 let p2 = makeFighter(2, 1020, 'larp', true);
 
@@ -454,38 +416,31 @@ function startGame(selectedMode) {
   document.getElementById('menu').style.display = 'none';
   document.getElementById('charSelect').style.display = 'none';
   document.getElementById('gameover').style.display = 'none';
+  if (mode === 'net' && window.net?.isHost) {
+    window.net.sendStart({ chars: selectedChars });
+  }
 }
-
 function backToMenu() {
   running = false;
-  document.getElementById('charSelect').style.display = 'none';
+    document.getElementById('charSelect').style.display = 'none';
   document.getElementById('gameover').style.display = 'none';
   document.getElementById('menu').style.display = 'flex';
 }
-
 function addPower(f, amount) { f.power = Math.min(100, f.power + amount); }
 function addPopup(x, y, text, color) { popups.push({ x, y, text, color, life: 48 }); }
-
 function dealDamage(attacker, defender, baseDmg, kbX, kbY, isPower, stunFrames, forceDir, kneelFrames) {
   let dmg = baseDmg, crit = false;
   if (isPower && Math.random() < 0.10) { dmg = Math.round(dmg * 1.5); crit = true; }
   const dir = forceDir || attacker.facing;
   defender.hp = Math.max(0, defender.hp - dmg);
-  defender.vx = kbX * dir;
-  defender.vy = kbY;
-  defender.onGround = false;
-  defender.hurtAnim = 12;
+  defender.vx = kbX * dir; defender.vy = kbY; defender.onGround = false; defender.hurtAnim = 12;
   defender.stunTimer = Math.max(defender.stunTimer, stunFrames || (isPower ? 18 : 8));
   if (kneelFrames) defender.kneelTimer = Math.max(defender.kneelTimer, kneelFrames);
   shake = Math.max(shake, isPower ? 15 : 5);
-
-  attacker.hitCombo += 1;
-  attacker.hitComboTimer = 78;
+  attacker.hitCombo += 1; attacker.hitComboTimer = 78;
   addPower(attacker, isPower ? 0 : 14);
   addPower(defender, isPower ? 10 : 18);
-
   addPopup(defender.x, defender.y - 84, crit ? `CRÍTICO! -${dmg}` : `-${dmg}`, crit ? '#ff2a2a' : (isPower ? '#d99b00' : '#111'));
-
   if (defender.hp <= 0 && running) {
     running = false;
     const who = attacker.id === 1 ? 'P1' : (p2.isBot ? 'BOT' : 'P2');
@@ -493,51 +448,37 @@ function dealDamage(attacker, defender, baseDmg, kbX, kbY, isPower, stunFrames, 
     document.getElementById('gameover').style.display = 'flex';
   }
 }
-
 function tryDash(f) {
   if (f.dashCd > 0 || f.dashTimer > 0 || f.stunTimer > 0 || f.castTimer > 0) return false;
   const dir = (Math.abs(f.vx) > 0.4) ? Math.sign(f.vx) : f.facing;
   f.dashDir = dir; f.facing = dir; f.dashTimer = 9; f.dashCd = 44; f.vy = Math.min(f.vy, 0) * 0.2;
-  playHitSound('whiff');
-  return true;
+  playHitSound('whiff'); return true;
 }
-
 function basicAttack(attacker, defender) {
   if (attacker.atkCd > 0 || attacker.dashTimer > 0 || attacker.stunTimer > 0 || attacker.castTimer > 0) return;
   if (attacker.comboTimer <= 0) attacker.comboStep = 0;
   const step = (attacker.comboStep % 3) + 1;
   attacker.comboStep = step;
-
   const cfg = CHARACTERS[attacker.charId].combo[step - 1];
-  attacker.atkCd = cfg.cd;
-  attacker.comboTimer = cfg.win;
-  attacker.atkAnim = cfg.anim;
-  attacker.kickAnim = cfg.kick;
-  attacker.lastHand = cfg.hand;
-
+  attacker.atkCd = cfg.cd; attacker.comboTimer = cfg.win; attacker.atkAnim = cfg.anim;
+  attacker.kickAnim = cfg.kick; attacker.lastHand = cfg.hand;
   const atkCenterY = attacker.y - (attacker.crouch ? attacker.crouchH * 0.55 : attacker.standH * 0.58);
   const defCenterY = defender.y - (defender.crouch ? defender.crouchH * 0.55 : defender.standH * 0.58);
   const dist = Math.abs(defender.x - attacker.x);
   const inFront = (defender.x - attacker.x) * attacker.facing >= -12;
   const dy = Math.abs(atkCenterY - defCenterY);
-
   if (dist < cfg.range && inFront && dy < cfg.maxDy) {
     playHitSound(cfg.sfx);
     dealDamage(attacker, defender, cfg.dmg, cfg.kbX, cfg.kbY, false, cfg.stun);
     shake = Math.max(shake, cfg.shake);
-  } else {
-    playHitSound('whiff');
-  }
+  } else { playHitSound('whiff'); }
 }
-
 function tryPower(attacker, defender) {
   if (attacker.castTimer > 0 || attacker.stunTimer > 0) return false;
   if (attacker.power >= 100) {
-    attacker.power = 0;
-    playHitSound('power');
+    attacker.power = 0; playHitSound('power');
     if (attacker.charId === 'larp') {
-      attacker.castTimer = 24;
-      attacker.castType = 'nova360';
+      attacker.castTimer = 24; attacker.castType = 'nova360';
       effects.push({ type: 'nova360', x: attacker.x, y: attacker.y - 38, life: 24, maxLife: 24 });
       const dist = Math.abs(defender.x - attacker.x);
       if (dist < 360 && Math.abs(defender.y - attacker.y) < 160) {
@@ -555,24 +496,20 @@ function tryPower(attacker, defender) {
     return true;
   }
   if (attacker.power >= 50 && attacker.crouch) {
-    attacker.power = Math.max(0, attacker.power - 50);
-    playHitSound('power');
+    attacker.power = Math.max(0, attacker.power - 50); playHitSound('power');
     if (attacker.charId === 'larp') {
       const punchX = attacker.x + attacker.facing * 125;
-      attacker.castTimer = 20;
-      attacker.castType = 'skyPunch';
+      attacker.castTimer = 20; attacker.castType = 'skyPunch';
       effects.push({ type: 'skyPunch', x: punchX, y: attacker.y, dir: attacker.facing, life: 20, maxLife: 20 });
-      const dist = Math.abs(defender.x - punchX);
-      if (dist < 115 && Math.abs(defender.y - attacker.y) < 150) {
+      if (Math.abs(defender.x - punchX) < 115 && Math.abs(defender.y - attacker.y) < 150) {
         dealDamage(attacker, defender, 32, 13.5, -6.5, true, 22);
       }
       addPopup(punchX, attacker.y - 125, 'SOCO DO CÉU!', '#9333ea');
     } else {
       attacker.atkAnim = 14;
       effects.push({ type: 'wave', x: attacker.x, y: attacker.y - 8, dir: attacker.facing, life: 18 });
-      const dist = Math.abs(defender.x - attacker.x);
       const inFront = (defender.x - attacker.x) * attacker.facing >= -10;
-      if (dist < 240 && inFront && Math.abs(defender.y - attacker.y) < 75) {
+      if (Math.abs(defender.x - attacker.x) < 240 && inFront && Math.abs(defender.y - attacker.y) < 75) {
         dealDamage(attacker, defender, 25 + Math.floor(Math.random() * 11), 14.5, -6, true, 16);
       }
       addPopup(attacker.x, attacker.y - 85, 'RASTEIRA SÍSMICA!', '#e69d00');
@@ -581,7 +518,6 @@ function tryPower(attacker, defender) {
   }
   return false;
 }
-
 function updateBot(bot, target) {
   const easy = botDifficulty === 'easy';
   bot.aiTimer--;
@@ -601,14 +537,12 @@ function updateBot(bot, target) {
     if (bot.aiDir !== 0) bot.facing = bot.aiDir;
   }
   if (!easy && bot.dashCd <= 0 && bot.stunTimer <= 0 && Math.abs(target.x - bot.x) > 195 && Math.random() < 0.07) {
-    bot.vx = Math.sign(target.x - bot.x) * 4.9;
-    tryDash(bot);
+    bot.vx = Math.sign(target.x - bot.x) * 4.9; tryDash(bot);
   }
   if (bot.power >= 100 && Math.abs(target.x - bot.x) < 420 && Math.random() < (easy ? 0.18 : 1)) tryPower(bot, target);
   else if (bot.power >= 50 && bot.crouch && Math.abs(target.x - bot.x) < 240 && Math.random() < (easy ? 0.22 : 1)) tryPower(bot, target);
   else if (Math.abs(target.x - bot.x) < 96 && Math.abs(target.y - bot.y) < 56 && (!easy || Math.random() < 0.38)) basicAttack(bot, target);
 }
-
 function updateFighter(f, other, input) {
   if (f.atkCd > 0) f.atkCd--;
   if (f.atkAnim > 0) f.atkAnim--;
@@ -650,7 +584,6 @@ function updateFighter(f, other, input) {
   f.vx *= (f.stunTimer > 0 || f.castTimer > 0) ? 0.90 : 0.84;
   f.x = Math.max(36, Math.min(W - 36, f.x));
   f.onGround = false;
-
   if (f.dropTimer <= 0 && f.vy >= 0) {
     for (const pl of platforms) {
       if (f.x >= pl.x && f.x <= pl.x + pl.w && prevY <= pl.y + 4 && f.y >= pl.y) {
@@ -660,7 +593,6 @@ function updateFighter(f, other, input) {
   }
   if (f.y >= GROUND) { f.y = GROUND; f.vy = 0; f.onGround = true; }
 }
-
 function drawArena() {
   ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, W, H);
   ctx.strokeStyle = 'rgba(0,0,0,0.06)'; ctx.lineWidth = 1.5;
@@ -670,24 +602,20 @@ function drawArena() {
   ctx.fillStyle = '#111'; ctx.fillRect(0, GROUND, W, H - GROUND);
   for (const pl of platforms) { ctx.fillStyle = '#181818'; ctx.fillRect(pl.x, pl.y, pl.w, pl.h); }
 }
-
 function drawHeadTo(g, x, y, r, color, charId, facing, isBot) {
   g.save();
   g.beginPath(); g.arc(x, y, r, 0, Math.PI * 2);
   g.fillStyle = charId === 'larp' ? '#2e1065' : '#fff'; g.fill();
-  g.lineWidth = 3; g.strokeStyle = color; g.stroke();
-
+  g.lineWidth = 3; g.strokeStyle = '#111'; g.stroke();
   if (charId === 'ze') {
     g.fillStyle = '#009c3b';
     g.beginPath(); g.arc(x, y - r * 0.28, r * 0.98, Math.PI, 0); g.fill();
     g.fillStyle = '#ffdf00'; g.fillRect(x - r * 0.85, y - r * 0.45, r * 1.7, 4.5);
     g.fillStyle = '#002776'; g.beginPath(); g.arc(x, y - r * 0.55, 4.2, 0, Math.PI * 2); g.fill();
-    g.fillStyle = '#009c3b'; g.fillRect(facing > 0 ? x : x - r * 1.25, y - r * 0.35, r * 1.25, 4.5);
+    g.fillStyle = '#009c3b'; g.fillRect(facing > 0 ? x - r * 1.25 : x, y - r * 0.35, r * 1.25, 4.5);
   } else {
-    g.fillStyle = '#a855f7';
-    g.fillRect(x - r * 0.95, y - 5, r * 1.9, 5);
+    g.fillStyle = '#a855f7'; g.fillRect(x - r * 0.95, y - 5, r * 1.9, 5);
   }
-
   if (isBot) {
     g.fillStyle = '#111'; g.fillRect(x - r * 0.6, y - 2, r * 1.2, 6);
     g.fillStyle = '#ff3b30'; g.fillRect(x - 4, y - 1, 8, 3);
@@ -700,9 +628,7 @@ function drawHeadTo(g, x, y, r, color, charId, facing, isBot) {
   }
   g.restore();
 }
-
 function roundRectPath(x, y, w, h, r) { ctx.beginPath(); ctx.roundRect(x, y, w, h, r); }
-
 function drawHUD() {
   const barW = 420;
   ctx.save();
@@ -718,7 +644,7 @@ function drawHUD() {
 
   const rX = W - 24 - (barW + 74);
   ctx.fillStyle = 'rgba(255,255,255,0.92)';
-  roundRectPath(rX, 16, barW + 74, 64, 12); ctx.fill(); ctx.strokeStyle = '#1f242d'; ctx.stroke();
+  roundRectPath(rX, 16, barW + 74, 64, 12); ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = '#1f242d'; ctx.stroke();
   const bX = rX + 12;
   drawHeadTo(ctx, W - 56, 48, 20, p2.color, p2.charId, -1, p2.isBot);
   ctx.fillStyle = '#e5e7eb'; roundRectPath(bX, 26, barW, 22, 6); ctx.fill();
@@ -732,11 +658,10 @@ function drawHUD() {
 
   ctx.fillStyle = '#fff'; ctx.font = '900 12px Arial';
   ctx.fillText(`P1 ${CHARACTERS[p1.charId].name} ${p1.hp}/${MAX_HP}`, 96, 41);
-  const p2Tag = p2.isBot ? `BOT (${botDifficulty === 'easy' ? 'FÁCIL' : 'DIFÍCIL'})` : 'P2';
+  const p2Tag = p2.isBot ? `BOT (${botDifficulty === 'easy' ? 'FÁCIL' : 'DIFÍCIL'})` : (mode === 'net' ? 'ONLINE' : 'P2');
   ctx.fillText(`${p2Tag} ${CHARACTERS[p2.charId].name} ${p2.hp}/${MAX_HP}`, bX + 12, 41);
   ctx.restore();
 }
-
 function drawComboBadge(f) {
   if (f.hitCombo < 2 || f.hitComboTimer <= 0) return;
   const alpha = Math.min(1, f.hitComboTimer / 24);
@@ -746,7 +671,6 @@ function drawComboBadge(f) {
   ctx.fillStyle = '#fff'; ctx.font = '900 18px Arial'; ctx.fillText(`${f.hitCombo}x COMBO`, x + 12, 135);
   ctx.restore();
 }
-
 function drawLimb(x1, y1, x2, y2, width, fill, stroke) {
   ctx.save(); ctx.lineCap = 'round';
   ctx.strokeStyle = stroke; ctx.lineWidth = width + 3;
@@ -755,7 +679,6 @@ function drawLimb(x1, y1, x2, y2, width, fill, stroke) {
   ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
   ctx.restore();
 }
-
 function drawFighter(f) {
   const cfg = CHARACTERS[f.charId];
   for (const t of f.trail) {
@@ -765,18 +688,14 @@ function drawFighter(f) {
     ctx.beginPath(); ctx.arc(t.x, t.y - th + 12, 12, 0, Math.PI * 2);
     ctx.fillStyle = cfg.aura || f.color; ctx.fill(); ctx.restore();
   }
-
   if (cfg.aura) {
     ctx.save();
     const pulse = 44 + Math.sin(performance.now() * 0.012) * 5;
     const grad = ctx.createRadialGradient(f.x, f.y - 38, 6, f.x, f.y - 38, pulse);
-    grad.addColorStop(0, 'rgba(168, 85, 247, 0.34)');
-    grad.addColorStop(1, 'rgba(168, 85, 247, 0)');
-    ctx.fillStyle = grad;
-    ctx.beginPath(); ctx.arc(f.x, f.y - 38, pulse, 0, Math.PI * 2); ctx.fill();
+    grad.addColorStop(0, 'rgba(168, 85, 247, 0.34)'); grad.addColorStop(1, 'rgba(168, 85, 247, 0)');
+    ctx.fillStyle = grad; ctx.beginPath(); ctx.arc(f.x, f.y - 38, pulse, 0, Math.PI * 2); ctx.fill();
     ctx.restore();
   }
-
   const kneeling = f.kneelTimer > 0;
   const h = kneeling ? 42 : (f.crouch ? f.crouchH : f.standH);
   const headY = f.y - h + 13;
@@ -785,38 +704,26 @@ function drawFighter(f) {
   const bodyFill = f.hurtAnim > 0 ? '#ff922b' : (cfg.aura ? '#3b0764' : '#26292e');
   const backLimbFill = f.hurtAnim > 0 ? '#e87722' : (cfg.aura ? '#24043e' : '#1b1d21');
   const stride = kneeling ? 0 : Math.sin(f.x * 0.08) * (Math.abs(f.vx) > 0.6 ? 12 : 0);
-
-  const isKick = f.kickAnim > 0;
-  const isCasting360 = f.castType === 'nova360' && f.castTimer > 0;
+  const isKick = f.kickAnim > 0, isCasting360 = f.castType === 'nova360' && f.castTimer > 0;
   const isCastingSky = f.castType === 'skyPunch' && f.castTimer > 0;
-  const isAtk = !isKick && f.atkAnim > 0;
-  const hand = f.lastHand;
-
+  const isAtk = !isKick && f.atkAnim > 0, hand = f.lastHand;
   let leftX = f.x - f.facing * 15, leftY = shoulderY + 14;
   let rightX = f.x + f.facing * 14, rightY = shoulderY + 15;
-
-  if (isCasting360) {
-    leftX = f.x - f.facing * 14; leftY = headY - 26;
-    rightX = f.x + f.facing * 14; rightY = headY - 26;
-  } else if (isCastingSky) {
-    rightX = f.x + f.facing * 26; rightY = f.y - 2;
-  } else if (isAtk) {
+  if (isCasting360) { leftX = f.x - f.facing * 14; leftY = headY - 26; rightX = f.x + f.facing * 14; rightY = headY - 26; }
+  else if (isCastingSky) { rightX = f.x + f.facing * 26; rightY = f.y - 2; }
+  else if (isAtk) {
     if (hand === 'right') { rightX = f.x + f.facing * 44; rightY = shoulderY + (f.comboStep === 2 ? 5 : 0); }
     else { leftX = f.x + f.facing * 48; leftY = shoulderY + 1; }
   }
-
   drawLimb(f.x - f.facing * 4, shoulderY, leftX, leftY, 7.5, backLimbFill, cfg.aura || f.color);
-  drawLimb(f.x - f.facing * 3, hipY, f.x - stride * 0.9 - f.facing * 6, f.y - 3, 9.5, backLimbFill, '#111');
-  drawLimb(f.x, shoulderY - 2, f.x, hipY + 3, 16, bodyFill, '#111');
-
+  drawLimb(f.x - f.facing * 3, hipY - stride * 0.9, f.x - f.facing * 6, f.y - 3, 9.5, backLimbFill, '#111');
+  drawLimb(f.x, shoulderY, f.x, hipY + 3, 16, bodyFill, '#111');
   const footX = isKick ? f.x + f.facing * 44 : f.x + stride * 0.9 + f.facing * 4;
   const footY = isKick ? hipY - 4 : f.y - 3;
   drawLimb(f.x + f.facing * 3, hipY, footX, footY, 9.5, bodyFill, '#111');
   drawLimb(f.x + f.facing * 5, shoulderY, rightX, rightY, 7.8, bodyFill, cfg.aura || f.color);
-
   drawHeadTo(ctx, f.x, headY, 13.5, cfg.aura || f.color, f.charId, f.facing, f.isBot);
 }
-
 function syncPowerBtn() {
   const btn = document.getElementById('powerBtn');
   btn.classList.remove('ready-half', 'ready-full');
@@ -838,9 +745,32 @@ function loop() {
       jump: !!keys['ArrowUp'], atk: !!keys['KeyL'], pow: !!keys['Semicolon'],
       dash: !!(keys['ShiftRight'] || keys['Enter'])
     };
-    updateFighter(p1, p2, p1Input);
-    updateFighter(p2, p1, p2Input);
-    syncPowerBtn();
+
+    if (mode === 'net' && window.net?.connected) {
+      if (window.net.isHost) {
+        const p2NetInput = window.net.remoteInput || {
+          left: false, right: false, down: false, jump: false, atk: false, pow: false, dash: false
+        };
+        updateFighter(p1, p2, p1Input);
+        updateFighter(p2, p1, p2NetInput);
+        syncPowerBtn();
+        window.net.sendSnap({
+          running, shake,
+          p1: window.packFighter(p1),
+          p2: window.packFighter(p2),
+          winnerText: document.getElementById('winnerText')?.textContent || '',
+          gameOverVisible: document.getElementById('gameover')?.style.display === 'flex'
+        });
+      } else {
+        window.net.sendInput(p1Input);
+        if (window.net.snap) window.applySnap(window.net.snap);
+        syncPowerBtn();
+      }
+    } else {
+      updateFighter(p1, p2, p1Input);
+      updateFighter(p2, p1, p2Input);
+      syncPowerBtn();
+    }
   }
 
   ctx.save();
@@ -849,8 +779,7 @@ function loop() {
   drawFighter(p1); drawFighter(p2);
 
   for (let i = effects.length - 1; i >= 0; i--) {
-    const e = effects[i];
-    ctx.save();
+    const e = effects[i]; ctx.save();
     if (e.type === 'wave') {
       ctx.fillStyle = `rgba(245, 184, 0, ${e.life / 18})`;
       ctx.fillRect(e.dir > 0 ? e.x : e.x - 230, e.y - 16, 230, 24);
@@ -871,10 +800,8 @@ function loop() {
       ctx.beginPath(); ctx.arc(e.x, e.y, rad, 0, Math.PI * 2); ctx.fill();
       ctx.lineWidth = 10; ctx.strokeStyle = '#c084fc'; ctx.stroke();
     }
-    ctx.restore();
-    e.life--; if (e.life <= 0) effects.splice(i, 1);
+    ctx.restore(); e.life--; if (e.life <= 0) effects.splice(i, 1);
   }
-
   for (let i = popups.length - 1; i >= 0; i--) {
     const pop = popups[i];
     ctx.fillStyle = pop.color; ctx.font = '900 20px Arial';
@@ -888,7 +815,6 @@ function loop() {
 window.addEventListener('resize', resizeCanvasCss);
 window.addEventListener('keydown', (e) => { keys[e.code] = true; });
 window.addEventListener('keyup', (e) => { keys[e.code] = false; });
-
 document.getElementById('hudScale').addEventListener('input', (e) => { hudState.scale = parseFloat(e.target.value); applyHud(); });
 document.getElementById('hudAlpha').addEventListener('input', (e) => { hudState.alpha = parseFloat(e.target.value); applyHud(); });
 
@@ -923,20 +849,67 @@ applyHud();
 drawPreviewIcons();
 loop();
 </script>
-  <div id="netBox" style="position:fixed;bottom:10px;left:10px;z-index:9999;background:#111;color:#fff;padding:8px;border-radius:8px;display:flex;gap:6px;flex-wrap:wrap;font-size:12px;">
+
+<div id="netBox" style="position:fixed;bottom:10px;left:10px;z-index:9999;background:#111;color:#fff;padding:8px;border-radius:8px;display:flex;gap:6px;flex-wrap:wrap;font-size:12px;">
   <button id="netCreate" type="button">criar sala</button>
   <input id="netCode" placeholder="codigo" style="width:95px;color:#000;" />
   <button id="netJoin" type="button">entrar</button>
   <span id="netStatus">offline</span>
-  </div>
-  <script>
+</div>
+
+<script>
 (() => {
   let peer = null, conn = null, isHost = false;
   const st = (t) => { const e = document.getElementById("netStatus"); if (e) e.textContent = t; };
-  const bind = () => {
-    conn.on("open", () => st(isHost ? "host ok" : "guest ok"));
-    conn.on("data", (d) => { window.remoteNetData = d; });
+
+  function packFighter(f) {
+    return {
+      charId: f.charId, x: f.x, y: f.y, vx: f.vx, vy: f.vy,
+      facing: f.facing, hp: f.hp, power: f.power, crouch: f.crouch,
+      atkAnim: f.atkAnim, kickAnim: f.kickAnim, lastHand: f.lastHand,
+      comboStep: f.comboStep, hitCombo: f.hitCombo, hurtAnim: f.hurtAnim,
+      kneelTimer: f.kneelTimer, castTimer: f.castTimer, castType: f.castType,
+      dashTimer: f.dashTimer, isBot: f.isBot
+    };
+  }
+  window.packFighter = packFighter;
+  window.applySnap = (s) => {
+    if (!s) return;
+    running = !!s.running;
+    shake = s.shake ?? shake;
+    if (s.p1) Object.assign(p1, s.p1);
+    if (s.p2) Object.assign(p2, s.p2);
+    const go = document.getElementById("gameover");
+    const wt = document.getElementById("winnerText");
+    if (wt && typeof s.winnerText === "string") wt.textContent = s.winnerText;
+    if (go) go.style.display = s.gameOverVisible ? "flex" : "none";
   };
+
+  window.net = {
+    connected: false, isHost: false, remoteInput: null, snap: null,
+    sendInput(input) { if (conn && conn.open) conn.send({ type: "input", input }); },
+    sendSnap(snap) { if (conn && conn.open) conn.send({ type: "snap", snap }); },
+    sendStart(payload) { if (conn && conn.open) conn.send({ type: "start", ...payload }); }
+  };
+
+  const bind = () => {
+    conn.on("open", () => {
+      window.net.connected = true; window.net.isHost = isHost;
+      st(isHost ? "host ok" : "guest ok");
+    });
+    conn.on("data", (d) => {
+      if (!d) return;
+      if (d.type === "input") window.net.remoteInput = d.input;
+      if (d.type === "snap") window.net.snap = d.snap;
+      if (d.type === "start" && d.chars) {
+        selectedChars = { ...d.chars };
+        syncCharSelectUI();
+        startGame("net");
+      }
+    });
+    conn.on("close", () => { window.net.connected = false; st("desligado"); });
+  };
+
   document.getElementById("netCreate")?.addEventListener("click", () => {
     const id = "sb-" + Math.random().toString(36).slice(2, 6);
     isHost = true; peer = new Peer(id);
@@ -949,12 +922,7 @@ loop();
     isHost = false; peer = new Peer();
     peer.on("open", () => { conn = peer.connect(code); bind(); });
   });
-  window.netSend = (payload) => { if (conn && conn.open) conn.send(payload); };
 })();
 </script>
-
 </body>
 </html>
-
-
-  
