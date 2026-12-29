@@ -1,674 +1,893 @@
 <!DOCTYPE html>
-<html lang="pt-BR">
+<html lang="pt-PT">
 <head>
-<meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-<title>stick bizarro — PVP</title>
-<style>
-  * { box-sizing: border-box; user-select: none; -webkit-tap-highlight-color: transparent; }
-  html, body {
-    margin: 0; padding: 0; width: 100%; height: 100%;
-    background: #0d0f12; color: #111; font-family: system-ui, -apple-system, sans-serif;
-    overflow: hidden;
-  }
-  #gameWrap {
-    position: relative; width: 100vw; height: 100vh;
-    display: flex; align-items: center; justify-content: center;
-  }
-  #c {
-    width: 100%; height: 100%; max-width: 1280px; max-height: 720px;
-    background: #ffffff; border: 3px solid #1b1f24; box-shadow: 0 20px 60px rgba(0,0,0,.65);
-    display: block;
-  }
-  #zeHead, #larpHead {
-    width: 84px; height: 84px; flex-shrink: 0; border-radius: 14px;
-    background: rgba(255,255,255,0.06); border: 1.5px solid rgba(255,255,255,0.16);
-  }
-  #icon1, #icon2 {
-    width: 44px; height: 44px; flex-shrink: 0; border-radius: 8px;
-  }
-  .overlay {
-    position: absolute; inset: 0; display: flex; flex-direction: column;
-    align-items: center; justify-content: center; gap: 16px;
-    background: rgba(12, 14, 18, 0.92); color: #f5f7fa; padding: 16px; z-index: 10;
-    overflow-y: auto;
-  }
-  .hidden { display: none !important; }
-  .menuHeader {
-    display: flex; align-items: center; justify-content: center; gap: 14px; flex-wrap: wrap;
-  }
-  .titleBox { text-align: center; }
-  .titleBox h1 {
-    margin: 0; font-size: clamp(28px, 5.5vw, 60px); letter-spacing: 3px;
-    text-transform: uppercase; font-weight: 900;
-  }
-  .titleBox .sub {
-    margin-top: 2px; font-size: 13px; letter-spacing: 6px; color: #9aa4b2; font-weight: 800;
-  }
-  .menuBtns { display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; }
-  button {
-    background: #f5f7fa; color: #111; border: 2px solid #111; border-radius: 10px;
-    padding: 11px 20px; font-size: 15px; font-weight: 800; cursor: pointer;
-    transition: transform .08s ease, background .15s ease;
-  }
-  button:active { transform: scale(0.96); }
-  button.active { background: #16a34a; color: #fff; border-color: #dcfce7; }
-  .panel {
-    background: #171b22; border: 2px solid #2b3240; border-radius: 14px;
-    padding: 16px; width: min(680px, 95vw); display: flex; flex-direction: column; gap: 12px;
-  }
-  .row { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; }
-  .label { font-size: 12px; text-transform: uppercase; letter-spacing: 1.5px; color: #9aa4b2; font-weight: 700; text-align: center; }
-  .hudTop {
-    position: absolute; top: 10px; left: 50%; transform: translateX(-50%);
-    width: min(1220px, 96vw); display: flex; justify-content: space-between; align-items: flex-start;
-    gap: 10px; pointer-events: none; z-index: 5;
-  }
-  .hpCard {
-    flex: 1; background: rgba(255,255,255,.92); border: 2px solid #111; border-radius: 10px;
-    padding: 6px 10px; display: flex; align-items: center; gap: 8px; min-width: 0;
-  }
-  .hpCard.p2 { flex-direction: row-reverse; text-align: right; }
-  .bars { flex: 1; display: flex; flex-direction: column; gap: 4px; min-width: 0; }
-  .bar { height: 10px; background: #e5e7eb; border: 1.5px solid #111; border-radius: 4px; overflow: hidden; }
-  .fill { height: 100%; background: #dc2626; transition: width .08s linear; }
-  .pwrFill { height: 100%; background: #2563eb; transition: width .08s linear; }
-  .centerHud {
-    background: rgba(17,17,17,.92); color: #fff; border-radius: 10px; padding: 6px 12px;
-    font-weight: 800; font-size: 13px; text-align: center; min-width: 112px; flex-shrink: 0;
-  }
-  .touchControls {
-    position: absolute; bottom: 12px; left: 12px; right: 12px;
-    display: flex; justify-content: space-between; align-items: flex-end;
-    pointer-events: none; z-index: 6;
-  }
-  .pad { display: flex; gap: 8px; pointer-events: auto; }
-  .tbtn {
-    width: 54px; height: 54px; border-radius: 14px; padding: 0; font-size: 13px;
-    background: rgba(255,255,255,0.86); color: #111; border: 2px solid #111;
-  }
-  .tbtn.special { background: rgba(37,99,235,0.92); color: #fff; }
-  .koBanner {
-    position: absolute; inset: 0; background: rgba(0,0,0,.76); color: #fff;
-    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px;
-    z-index: 12; text-align: center; padding: 16px;
-  }
-</style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>STICKMANS BIZZARRES PVP</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --panel: #111827;
+      --ink: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #7c3aed;
+      --p1: #2563eb;
+      --p2: #dc2626;
+      --hud-top: 34px;
+    }
+    * { box-sizing: border-box; user-select: none; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      margin: 0; padding: 0; width: 100%; height: 100%;
+      background: var(--bg); color: var(--ink);
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      overflow: hidden;
+    }
+    #app { position: relative; width: 100vw; height: 100vh; display: flex; align-items: center; justify-content: center; }
+    canvas { width: 100%; height: 100%; display: block; background: #ffffff; }
+
+    /* Menu inicial */
+    #menu {
+      position: fixed; inset: 0; z-index: 30;
+      background: radial-gradient(circle at top, #1e1b4b, #090d16 70%);
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      padding: 18px; gap: 14px;
+    }
+    .brand { display: flex; align-items: center; gap: 14px; text-align: center; }
+    .brand h1 { margin: 0; font-size: clamp(22px, 4.5vw, 40px); letter-spacing: 1px; }
+    .brand p { margin: 2px 0 0; color: #cbd5e1; font-size: 12px; letter-spacing: 3px; }
+    .menu-grid { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; max-width: 780px; }
+    .card {
+      background: rgba(15, 23, 42, 0.88); border: 1px solid rgba(148, 163, 184, 0.25);
+      border-radius: 14px; padding: 12px 14px; min-width: 210px;
+    }
+    .card h3 { margin: 0 0 8px; font-size: 13px; color: #e2e8f0; text-transform: uppercase; letter-spacing: 0.6px; }
+    .btn-row { display: flex; flex-wrap: wrap; gap: 6px; }
+    button {
+      background: #1e293b; color: #f8fafc; border: 1px solid rgba(148, 163, 184, 0.35);
+      border-radius: 10px; padding: 8px 12px; font-weight: 700; font-size: 12px; cursor: pointer;
+    }
+    button.active { background: var(--accent); border-color: #c4b5fd; }
+    button.primary { background: #16a34a; border-color: #86efac; font-size: 14px; padding: 10px 22px; }
+
+    /* HUD Superior abaixado */
+    #hud-top {
+      position: fixed; top: var(--hud-top); left: 12px; right: 12px; z-index: 20;
+      display: none; align-items: flex-start; justify-content: space-between; gap: 8px;
+      pointer-events: none;
+    }
+    .hud-box {
+      pointer-events: auto;
+      background: rgba(255, 255, 255, 0.94); color: #0f172a;
+      border: 2px solid #0f172a; border-radius: 16px;
+      padding: 6px 10px; display: flex; align-items: center; gap: 8px;
+      min-width: 210px; max-width: 34vw;
+    }
+    .bars { flex: 1; display: flex; flex-direction: column; gap: 4px; }
+    .bar-line { display: flex; justify-content: space-between; font-size: 11px; font-weight: 800; }
+    .hp-wrap, .pow-wrap { width: 100%; height: 9px; background: #e2e8f0; border-radius: 999px; overflow: hidden; border: 1px solid #0f172a; }
+    .hp-fill { height: 100%; width: 100%; transition: width 0.08s linear; }
+    .pow-fill { height: 100%; width: 0%; background: linear-gradient(90deg, #f59e0b, #a855f7); transition: width 0.08s linear; }
+
+    #top-controls {
+      pointer-events: auto;
+      display: flex; flex-direction: column; align-items: center; gap: 5px;
+    }
+    #top-controls .row { display: flex; gap: 5px; }
+    #top-controls button { background: rgba(255, 255, 255, 0.95); color: #0f172a; border: 2px solid #0f172a; padding: 5px 9px; font-size: 11px; }
+
+    /* Controles Touch Inferiores (mantidos) */
+    #touch-hud { position: fixed; inset: 0; z-index: 15; display: none; pointer-events: none; }
+    .t-btn {
+      position: fixed; pointer-events: auto;
+      background: rgba(30, 41, 59, 0.78); color: #f8fafc;
+      border: 2px solid rgba(255, 255, 255, 0.25); border-radius: 16px;
+      font-weight: 800; font-size: 12px; display: flex; align-items: center; justify-content: center;
+      touch-action: none;
+    }
+    .t-btn.editing { outline: 2px dashed #facc15; cursor: grab; }
+    #btn-left  { left: 16px; bottom: 16px; width: 76px; height: 76px; }
+    #btn-down  { left: 102px; bottom: 16px; width: 76px; height: 76px; }
+    #btn-right { left: 188px; bottom: 16px; width: 76px; height: 76px; }
+    #btn-jump  { right: 204px; bottom: 16px; width: 82px; height: 76px; }
+    #btn-atk   { right: 112px; bottom: 16px; width: 82px; height: 76px; }
+    #btn-pow   { right: 16px; bottom: 16px; width: 86px; height: 76px; background: rgba(124, 58, 237, 0.85); }
+
+    #banner {
+      position: fixed; top: 44%; left: 50%; transform: translate(-50%, -50%);
+      z-index: 25; background: rgba(15, 23, 42, 0.92); border: 2px solid #f8fafc;
+      padding: 14px 24px; border-radius: 16px; text-align: center; display: none;
+    }
+  </style>
 </head>
 <body>
-<div id="gameWrap">
-  <canvas id="c" width="1280" height="720"></canvas>
+<div id="app">
+  <canvas id="game"></canvas>
 
-  <div id="hud" class="hudTop hidden">
-    <div class="hpCard">
-      <canvas id="icon1" width="44" height="44"></canvas>
-      <div class="bars">
-        <div class="bar"><div id="hp1a" class="fill" style="width:100%"></div></div>
-        <div class="bar"><div id="hp1b" class="fill" style="width:100%"></div></div>
-        <div class="bar" style="height:7px"><div id="pwr1" class="pwrFill" style="width:0%"></div></div>
-      </div>
-    </div>
-    <div class="centerHud">
-      <div id="roundTxt">ROUND 1</div>
-      <div id="mapTxt" style="font-size:11px;opacity:.75">ARENA</div>
-    </div>
-    <div class="hpCard p2">
-      <canvas id="icon2" width="44" height="44"></canvas>
-      <div class="bars">
-        <div class="bar"><div id="hp2a" class="fill" style="width:100%"></div></div>
-        <div class="bar"><div id="hp2b" class="fill" style="width:100%"></div></div>
-        <div class="bar" style="height:7px"><div id="pwr2" class="pwrFill" style="width:0%"></div></div>
-      </div>
-    </div>
-  </div>
-
-  <div id="menuOverlay" class="overlay">
-    <div class="menuHeader">
-      <canvas id="zeHead" width="84" height="84"></canvas>
-      <div class="titleBox">
-        <h1>STICK BIZARRO</h1>
-        <div class="sub">PVP</div>
-      </div>
-      <canvas id="larpHead" width="84" height="84"></canvas>
-    </div>
-    <div class="menuBtns">
-      <button id="btnBot">1P VS BOT</button>
-      <button id="btnLocal">LOCAL</button>
-      <button id="btnSurvival">SOBREVIVÊNCIA</button>
-    </div>
-  </div>
-
-  <div id="setupOverlay" class="overlay hidden">
-    <div class="panel">
-      <div class="label" id="setupTitle">CONFIGURAR PARTIDA</div>
-      <div id="diffSection">
-        <div class="label">DIFICULDADE DO BOT</div>
-        <div class="row" style="margin-top:8px">
-          <button class="diffBtn" data-diff="facil">FÁCIL</button>
-          <button class="diffBtn active" data-diff="medio">MÉDIO</button>
-          <button class="diffBtn" data-diff="dificil">DIFÍCIL</button>
-        </div>
-      </div>
+  <div id="menu">
+    <div class="brand">
+      <canvas id="head-ze" width="56" height="56"></canvas>
       <div>
-        <div class="label">MAPA</div>
-        <div class="row" style="margin-top:8px">
-          <button class="mapBtn active" data-map="arena">ARENA CLÁSSICA</button>
-          <button class="mapBtn" data-map="floresta">FLORESTA</button>
+        <h1>STICKMANS BIZZARRES</h1>
+        <p>PVP</p>
+      </div>
+      <canvas id="head-larp" width="56" height="56"></canvas>
+    </div>
+
+    <div class="menu-grid">
+      <div class="card">
+        <h3>Modo de Jogo</h3>
+        <div class="btn-row" id="mode-btns">
+          <button data-val="bot" class="active">1P vs BOT</button>
+          <button data-val="local">LOCAL 2P</button>
+          <button data-val="survival">SOBREVIVÊNCIA</button>
         </div>
       </div>
-      <div>
-        <div class="label">PERSONAGENS (P1 / P2)</div>
-        <div class="row" style="margin-top:8px">
-          <button class="charBtn active" data-slot="1" data-char="ze">P1: ZÉ DO TRANCO</button>
-          <button class="charBtn" data-slot="1" data-char="larpador">P1: LARPADOR ROXO</button>
-        </div>
-        <div id="p2CharSection" class="row" style="margin-top:8px">
-          <button class="charBtn" data-slot="2" data-char="ze">P2: ZÉ DO TRANCO</button>
-          <button class="charBtn active" data-slot="2" data-char="larpador">P2: LARPADOR ROXO</button>
+
+      <div class="card">
+        <h3>Dificuldade Bot</h3>
+        <div class="btn-row" id="diff-btns">
+          <button data-val="easy">Fácil</button>
+          <button data-val="normal" class="active">Normal</button>
+          <button data-val="hard">Difícil</button>
         </div>
       </div>
-      <div class="row" style="margin-top:6px">
-        <button id="btnBack">VOLTAR</button>
-        <button id="btnStart" class="active">LUTAR</button>
+
+      <div class="card">
+        <h3>Mapa</h3>
+        <div class="btn-row" id="map-btns">
+          <button data-val="arena" class="active">Arena Clássica</button>
+          <button data-val="forest">Floresta</button>
+        </div>
       </div>
+
+      <div class="card">
+        <h3>Personagem P1</h3>
+        <div class="btn-row" id="p1-btns">
+          <button data-val="ze" class="active">Zé do Tranco</button>
+          <button data-val="larp">Larpador Roxo</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>Personagem P2 / Bot</h3>
+        <div class="btn-row" id="p2-btns">
+          <button data-val="ze">Zé do Tranco</button>
+          <button data-val="larp" class="active">Larpador Roxo</button>
+        </div>
+      </div>
+    </div>
+
+    <button class="primary" id="start-btn">ENTRAR NA ARENA</button>
+  </div>
+
+  <div id="hud-top">
+    <div class="hud-box" id="hud-p1">
+      <canvas id="icon-p1" width="38" height="38"></canvas>
+      <div class="bars">
+        <div class="bar-line"><span id="name-p1">P1</span><span id="hp-txt-p1">200/200</span></div>
+        <div class="hp-wrap"><div class="hp-fill" id="hp-p1" style="background:var(--p1)"></div></div>
+        <div class="pow-wrap"><div class="pow-fill" id="pow-p1"></div></div>
+      </div>
+    </div>
+
+    <div id="top-controls">
+      <div class="row">
+        <button id="fs-btn">TELA CHEIA</button>
+        <button id="edit-hud-btn">EDITAR HUD</button>
+        <button id="mute-btn">SOM</button>
+      </div>
+      <div class="row">
+        <button id="reset-hud-btn">↻</button>
+        <button id="menu-btn">MENU</button>
+      </div>
+    </div>
+
+    <div class="hud-box" id="hud-p2">
+      <div class="bars">
+        <div class="bar-line"><span id="name-p2">P2</span><span id="hp-txt-p2">200/200</span></div>
+        <div class="hp-wrap"><div class="hp-fill" id="hp-p2" style="background:var(--p2)"></div></div>
+        <div class="pow-wrap"><div class="pow-fill" id="pow-p2"></div></div>
+      </div>
+      <canvas id="icon-p2" width="38" height="38"></canvas>
     </div>
   </div>
 
-  <div id="koOverlay" class="koBanner hidden">
-    <h2 id="koText" style="margin:0;font-size:40px">KO!</h2>
-    <div id="koSub" style="font-size:15px;color:#cbd5e1"></div>
-    <div class="row">
-      <button id="btnRematch" class="active">REVANCHE</button>
-      <button id="btnMenu">MENU</button>
-    </div>
+  <div id="touch-hud">
+    <div class="t-btn" id="btn-left">◀</div>
+    <div class="t-btn" id="btn-down">DESCER</div>
+    <div class="t-btn" id="btn-right">▶</div>
+    <div class="t-btn" id="btn-jump">PULAR</div>
+    <div class="t-btn" id="btn-atk">SOCO</div>
+    <div class="t-btn" id="btn-pow">PODER<br><span id="pow-btn-txt">0%</span></div>
   </div>
 
-  <div id="touchHud" class="touchControls hidden">
-    <div class="pad">
-      <button class="tbtn" data-k="left">◀</button>
-      <button class="tbtn" data-k="right">▶</button>
-      <button class="tbtn" data-k="down">▼</button>
-    </div>
-    <div class="pad">
-      <button class="tbtn" data-k="jump">PUL</button>
-      <button class="tbtn" data-k="atk">ATK</button>
-      <button class="tbtn special" data-k="sp">ESP</button>
-    </div>
+  <div id="banner">
+    <h2 id="banner-title" style="margin:0 0 8px;"></h2>
+    <button id="rematch-btn" class="primary">JOGAR NOVAMENTE</button>
   </div>
 </div>
 
 <script>
-const canvas = document.getElementById("c");
-const ctx = canvas.getContext("2d");
+(() => {
+  const canvas = document.getElementById('game');
+  const ctx = canvas.getContext('2d');
 
-const FLOOR_Y = 590;
-const MAX_HP = 200;
-
-const state = {
-  running: false,
-  mode: "bot", // "bot" | "local" | "survival"
-  diff: "medio",
-  map: "arena",
-  p1Char: "ze",
-  p2Char: "larpador",
-  wave: 1,
-  kills: 0,
-  shake: 0,
-  hitstop: 0,
-  fx: []
-};
-
-const maps = {
-  arena: {
-    name: "ARENA",
-    platforms: [
-      { x: 220, y: 455, w: 260, h: 14 },
-      { x: 800, y: 455, w: 260, h: 14 },
-      { x: 490, y: 330, w: 300, h: 14 }
+  // Mundo amplo com enquadramento estável (sem zoom dinâmico que corta lutadores)
+  const WORLD = { w: 1600, h: 760, groundY: 640 };
+  const PLATFORMS = {
+    arena: [
+      { x: 240, y: 490, w: 320, h: 16 },
+      { x: 1040, y: 490, w: 320, h: 16 },
+      { x: 610, y: 350, w: 380, h: 16 }
+    ],
+    forest: [
+      { x: 540, y: 470, w: 520, h: 18 },
+      { x: 180, y: 350, w: 260, h: 16 },
+      { x: 1160, y: 350, w: 260, h: 16 }
     ]
-  },
-  floresta: {
-    name: "FLORESTA",
-    platforms: [
-      { x: 470, y: 430, w: 340, h: 16 }
-    ]
-  }
-};
-
-function drawHead(targetCtx, charId, cx, cy, r) {
-  targetCtx.save();
-  targetCtx.translate(cx, cy);
-  const isPurple = charId === "larpador";
-
-  targetCtx.fillStyle = isPurple ? "#3b0764" : "#fff";
-  targetCtx.strokeStyle = isPurple ? "#a855f7" : "#111";
-  targetCtx.lineWidth = Math.max(3, r * 0.14);
-  targetCtx.beginPath();
-  targetCtx.arc(0, 0, r, 0, Math.PI * 2);
-  targetCtx.fill();
-  targetCtx.stroke();
-
-  targetCtx.fillStyle = isPurple ? "#e9d5ff" : "#111";
-  targetCtx.fillRect(-r * 0.35, -r * 0.15, r * 0.22, r * 0.22);
-  targetCtx.fillRect(r * 0.14, -r * 0.15, r * 0.22, r * 0.22);
-
-  if (!isPurple) {
-    targetCtx.fillStyle = "#15803d";
-    targetCtx.beginPath();
-    targetCtx.arc(0, -r * 0.32, r * 1.02, Math.PI, 0);
-    targetCtx.closePath();
-    targetCtx.fill();
-    targetCtx.stroke();
-
-    targetCtx.fillStyle = "#facc15";
-    targetCtx.fillRect(-r * 0.98, -r * 0.56, r * 1.96, r * 0.28);
-    targetCtx.fillStyle = "#1d4ed8";
-    targetCtx.beginPath();
-    targetCtx.arc(0, -r * 0.65, r * 0.24, 0, Math.PI * 2);
-    targetCtx.fill();
-    targetCtx.fillStyle = "#15803d";
-    targetCtx.fillRect(-r * 0.2, -r * 0.42, r * 1.45, r * 0.22);
-  } else {
-    targetCtx.strokeStyle = "#c084fc";
-    targetCtx.beginPath();
-    targetCtx.moveTo(-r * 0.7, -r * 0.8);
-    targetCtx.lineTo(0, -r * 1.25);
-    targetCtx.lineTo(r * 0.7, -r * 0.8);
-    targetCtx.stroke();
-  }
-  targetCtx.restore();
-}
-
-function renderMenuHeads() {
-  try {
-    const z = document.getElementById("zeHead").getContext("2d");
-    const l = document.getElementById("larpHead").getContext("2d");
-    z.clearRect(0, 0, 84, 84);
-    l.clearRect(0, 0, 84, 84);
-    drawHead(z, "ze", 42, 48, 24);
-    drawHead(l, "larpador", 42, 48, 24);
-  } catch (_) {}
-}
-renderMenuHeads();
-
-function makeFighter(id, charId, x, facing, maxHp = MAX_HP) {
-  return {
-    id, charId, x, y: FLOOR_Y, vx: 0, vy: 0, facing,
-    maxHp, hp: maxHp, power: 0,
-    onGround: false, crouching: false, dropTimer: 0,
-    atkTimer: 0, atkCd: 0, spType: null,
-    hitFlash: 0,
-    input: { left: false, right: false, down: false, jump: false, atk: false, sp: false }
-  };
-}
-
-let p1 = makeFighter(1, "ze", 340, 1);
-let p2 = makeFighter(2, "larpador", 940, -1);
-
-const keys = {};
-const touchState = { left: false, right: false, down: false, jump: false, atk: false, sp: false };
-
-addEventListener("keydown", (e) => { keys[e.code] = true; });
-addEventListener("keyup", (e) => { keys[e.code] = false; });
-
-document.querySelectorAll(".tbtn").forEach((btn) => {
-  const k = btn.dataset.k;
-  const on = (e) => { e.preventDefault(); touchState[k] = true; };
-  const off = (e) => { e.preventDefault(); touchState[k] = false; };
-  btn.addEventListener("pointerdown", on);
-  btn.addEventListener("pointerup", off);
-  btn.addEventListener("pointercancel", off);
-  btn.addEventListener("pointerleave", off);
-});
-
-const menuOverlay = document.getElementById("menuOverlay");
-const setupOverlay = document.getElementById("setupOverlay");
-const koOverlay = document.getElementById("koOverlay");
-const hud = document.getElementById("hud");
-const touchHud = document.getElementById("touchHud");
-
-function openSetup(mode) {
-  state.mode = mode;
-  document.getElementById("diffSection").classList.toggle("hidden", mode === "local");
-  document.getElementById("p2CharSection").classList.toggle("hidden", mode === "survival");
-  document.getElementById("setupTitle").textContent =
-    mode === "bot" ? "1P VS BOT — ESCOLHA" :
-    mode === "local" ? "LOCAL (2 JOGADORES) — ESCOLHA" :
-    "SOBREVIVÊNCIA (ONDAS) — ESCOLHA";
-  menuOverlay.classList.add("hidden");
-  setupOverlay.classList.remove("hidden");
-}
-
-document.getElementById("btnBot").onclick = () => openSetup("bot");
-document.getElementById("btnLocal").onclick = () => openSetup("local");
-document.getElementById("btnSurvival").onclick = () => openSetup("survival");
-
-document.getElementById("btnBack").onclick = () => {
-  setupOverlay.classList.add("hidden");
-  menuOverlay.classList.remove("hidden");
-};
-document.querySelectorAll(".diffBtn").forEach((b) => b.onclick = () => {
-  document.querySelectorAll(".diffBtn").forEach(x => x.classList.remove("active"));
-  b.classList.add("active");
-  state.diff = b.dataset.diff;
-});
-document.querySelectorAll(".mapBtn").forEach((b) => b.onclick = () => {
-  document.querySelectorAll(".mapBtn").forEach(x => x.classList.remove("active"));
-  b.classList.add("active");
-  state.map = b.dataset.map;
-});
-document.querySelectorAll(".charBtn").forEach((b) => b.onclick = () => {
-  const slot = b.dataset.slot;
-  document.querySelectorAll(`.charBtn[data-slot="${slot}"]`).forEach(x => x.classList.remove("active"));
-  b.classList.add("active");
-  if (slot === "1") state.p1Char = b.dataset.char;
-  else state.p2Char = b.dataset.char;
-});
-
-function spawnWaveBot(waveNum) {
-  const charId = waveNum % 2 === 0 ? "ze" : "larpador";
-  const botHp = Math.min(340, MAX_HP + (waveNum - 1) * 25);
-  p2 = makeFighter(2, charId, 940, -1, botHp);
-  document.getElementById("roundTxt").textContent = `ONDA ${waveNum}`;
-  state.fx.push({ x: 640, y: 240, text: `ONDA ${waveNum}!`, color: "#111827", life: 45 });
-}
-
-function startMatch() {
-  state.wave = 1;
-  state.kills = 0;
-  p1 = makeFighter(1, state.p1Char, 340, 1, MAX_HP);
-  if (state.mode === "survival") {
-    spawnWaveBot(1);
-  } else {
-    p2 = makeFighter(2, state.p2Char, 940, -1, MAX_HP);
-    document.getElementById("roundTxt").textContent = "ROUND 1";
-  }
-  state.fx = [];
-  state.running = true;
-  setupOverlay.classList.add("hidden");
-  koOverlay.classList.add("hidden");
-  hud.classList.remove("hidden");
-  touchHud.classList.remove("hidden");
-  document.getElementById("mapTxt").textContent =
-    state.mode === "survival" ? `${maps[state.map].name} · SOBREV.` : maps[state.map].name;
-}
-
-document.getElementById("btnStart").onclick = startMatch;
-document.getElementById("btnRematch").onclick = startMatch;
-document.getElementById("btnMenu").onclick = () => {
-  koOverlay.classList.add("hidden");
-  hud.classList.add("hidden");
-  touchHud.classList.add("hidden");
-  menuOverlay.classList.remove("hidden");
-};
-
-function readInputs() {
-  p1.input = {
-    left: Boolean(keys["KeyA"] || touchState.left),
-    right: Boolean(keys["KeyD"] || touchState.right),
-    down: Boolean(keys["KeyS"] || touchState.down),
-    jump: Boolean(keys["KeyW"] || touchState.jump),
-    atk: Boolean(keys["KeyJ"] || keys["KeyF"] || touchState.atk),
-    sp: Boolean(keys["KeyK"] || keys["KeyG"] || touchState.sp)
   };
 
-  if (state.mode === "local") {
-    p2.input = {
-      left: Boolean(keys["ArrowLeft"]),
-      right: Boolean(keys["ArrowRight"]),
-      down: Boolean(keys["ArrowDown"]),
-      jump: Boolean(keys["ArrowUp"]),
-      atk: Boolean(keys["Slash"] || keys["Period"]),
-      sp: Boolean(keys["ShiftRight"] || keys["Comma"])
-    };
-  } else {
-    const dx = p1.x - p2.x;
-    const dist = Math.abs(dx);
-    const waveBoost = state.mode === "survival" ? Math.min(0.35, (state.wave - 1) * 0.06) : 0;
-    const baseReact = state.diff === "dificil" ? 0.9 : state.diff === "medio" ? 0.55 : 0.25;
-    const react = Math.min(0.98, baseReact + waveBoost);
-    p2.input = {
-      left: dist > 105 && dx < 0 && Math.random() < react + 0.2,
-      right: dist > 105 && dx > 0 && Math.random() < react + 0.2,
-      down: p1.y < p2.y - 60 && Math.random() < 0.03 * react,
-      jump: (p1.y < p2.y - 80 || dist < 70) && Math.random() < 0.04 * react,
-      atk: dist < 115 && p2.atkCd <= 0 && Math.random() < 0.15 * react,
-      sp: dist < 245 && p2.power >= 50 && Math.random() < 0.06 * react
-    };
-  }
-}
+  const config = { mode: 'bot', diff: 'normal', map: 'arena', p1: 'ze', p2: 'larp' };
+  let state = 'menu';
+  let wave = 1;
+  let muted = false;
+  let editHud = false;
+  let effects = [];
+  let floatingTexts = [];
+  let pullBeams = [];
+  let fighters = [];
+  let keys = {};
 
-function dealHit(attacker, defender, baseDmg, knockX, knockY, label) {
-  const isCrit = Math.random() < 0.10;
-  const dmg = Math.round(baseDmg * (isCrit ? 1.5 : 1));
-  defender.hp = Math.max(0, defender.hp - dmg);
-  defender.vx = attacker.facing * knockX;
-  defender.vy = -knockY;
-  defender.hitFlash = 8;
-  attacker.power = Math.min(100, attacker.power + 14);
-  state.shake = isCrit ? 12 : 6;
-  state.hitstop = isCrit ? 5 : 2;
-  state.fx.push({
-    x: defender.x, y: defender.y - 70,
-    text: isCrit ? `CRIT -${dmg}` : (label ? `${label} -${dmg}` : `-${dmg}`),
-    color: isCrit ? "#f59e0b" : "#ef4444",
-    life: 28
-  });
-}
-
-function updateFighter(f, opp) {
-  const inp = f.input;
-  if (f.atkCd > 0) f.atkCd--;
-  if (f.atkTimer > 0) f.atkTimer--;
-  if (f.hitFlash > 0) f.hitFlash--;
-  if (f.dropTimer > 0) f.dropTimer--;
-
-  if (f.x < opp.x) f.facing = 1;
-  else if (f.x > opp.x) f.facing = -1;
-
-  f.crouching = inp.down && f.onGround;
-  if (inp.down && f.onGround) f.dropTimer = 10;
-
-  const speed = f.crouching ? 2.2 : 6.4;
-  if (inp.left) f.vx = -speed;
-  else if (inp.right) f.vx = speed;
-  else f.vx *= 0.78;
-
-  if (inp.jump && f.onGround) {
-    f.vy = -15.5;
-    f.onGround = false;
+  // Web Audio simples offline
+  let audioCtx = null;
+  function beep(freq = 220, dur = 0.09, type = 'square', gainVal = 0.06) {
+    if (muted) return;
+    try {
+      audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+      const o = audioCtx.createOscillator();
+      const g = audioCtx.createGain();
+      o.type = type; o.frequency.value = freq;
+      g.gain.value = gainVal;
+      o.connect(g); g.connect(audioCtx.destination);
+      o.start(); o.stop(audioCtx.currentTime + dur);
+    } catch {}
   }
 
-  if (inp.atk && f.atkCd <= 0 && f.atkTimer <= 0) {
-    f.atkTimer = 12;
-    f.atkCd = 22;
-    f.spType = null;
-    if (Math.abs(opp.x - f.x) < 120 && Math.abs(opp.y - f.y) < 85) {
-      dealHit(f, opp, f.crouching ? 14 : 18, 7, 4, f.crouching ? "RASTEIRA" : "");
-    }
-  }
+  // Cabeças desenhadas (Zé do Tranco e Larpador Roxo)
+  function drawHead(c, charId, size = 48) {
+    c.clearRect(0, 0, size, size);
+    const cx = size / 2, cy = size * 0.58, r = size * 0.28;
+    c.fillStyle = '#111827';
+    c.beginPath(); c.arc(cx, cy, r, 0, Math.PI * 2); c.fill();
+    c.fillStyle = '#ffffff';
+    c.beginPath(); c.arc(cx - r * 0.32, cy - r * 0.08, r * 0.16, 0, Math.PI * 2); c.fill();
+    c.beginPath(); c.arc(cx + r * 0.32, cy - r * 0.08, r * 0.16, 0, Math.PI * 2); c.fill();
 
-  if (inp.sp && f.power >= 50 && f.atkTimer <= 0) {
-    if (f.power >= 100) {
-      f.power = 0;
-      f.atkTimer = 24;
-      f.atkCd = 34;
-      f.spType = "impacto";
-      state.fx.push({ x: f.x, y: f.y - 115, text: "IMPACTO TOTAL!", color: "#2563eb", life: 36 });
-      if (Math.abs(opp.x - f.x) < 260 && Math.abs(opp.y - f.y) < 130) {
-        dealHit(f, opp, 56, 18, 12, "IMPACTO");
-      }
+    if (charId === 'ze') {
+      // Boné verde, amarelo e azul
+      c.fillStyle = '#16a34a';
+      c.beginPath(); c.arc(cx, cy - r * 0.35, r * 1.02, Math.PI, 0); c.fill();
+      c.fillStyle = '#facc15';
+      c.fillRect(cx - r * 0.95, cy - r * 0.45, r * 1.9, r * 0.28);
+      c.fillStyle = '#2563eb';
+      c.fillRect(cx + r * 0.1, cy - r * 0.38, r * 1.15, r * 0.26);
     } else {
-      f.power = Math.max(0, f.power - 50);
-      f.atkTimer = 18;
-      f.atkCd = 28;
-      f.spType = "rasteira";
-      state.fx.push({ x: f.x, y: f.y - 95, text: "RASTEIRA SÍSMICA!", color: "#16a34a", life: 32 });
-      if (Math.abs(opp.x - f.x) < 210 && Math.abs(opp.y - f.y) < 90) {
-        dealHit(f, opp, 32, 13, 8, "SÍSMICA");
-      }
+      // Larpador Roxo
+      c.strokeStyle = '#a855f7'; c.lineWidth = 3;
+      c.beginPath(); c.arc(cx, cy, r + 2, 0, Math.PI * 2); c.stroke();
+      c.fillStyle = '#7e22ce';
+      c.beginPath();
+      c.moveTo(cx - r * 0.7, cy - r * 0.75);
+      c.lineTo(cx, cy - r * 1.45);
+      c.lineTo(cx + r * 0.7, cy - r * 0.75);
+      c.closePath(); c.fill();
     }
   }
 
-  f.vy += 0.72;
-  const prevY = f.y;
-  f.x = Math.max(50, Math.min(1230, f.x + f.vx));
-  f.y += f.vy;
+  function refreshMenuHeads() {
+    drawHead(document.getElementById('head-ze').getContext('2d'), 'ze', 56);
+    drawHead(document.getElementById('head-larp').getContext('2d'), 'larp', 56);
+  }
+  refreshMenuHeads();
 
-  f.onGround = false;
-  if (f.dropTimer <= 0 && f.vy >= 0) {
-    for (const pl of maps[state.map].platforms) {
-      if (f.x >= pl.x && f.x <= pl.x + pl.w && prevY <= pl.y + 6 && f.y >= pl.y) {
-        f.y = pl.y;
+  // Botões do menu
+  function bindGroup(id, key) {
+    document.querySelectorAll(`#${id} button`).forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll(`#${id} button`).forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        config[key] = btn.dataset.val;
+      });
+    });
+  }
+  bindGroup('mode-btns', 'mode');
+  bindGroup('diff-btns', 'diff');
+  bindGroup('map-btns', 'map');
+  bindGroup('p1-btns', 'p1');
+  bindGroup('p2-btns', 'p2');
+
+  function makeFighter(slot, charId, x, isBot = false, hpScale = 1) {
+    return {
+      slot, charId, isBot,
+      x, y: WORLD.groundY,
+      vx: 0, vy: 0,
+      facing: slot === 1 ? 1 : -1,
+      hp: Math.round(200 * hpScale), maxHp: Math.round(200 * hpScale),
+      power: 0,
+      dropTimer: 0,
+      stunTimer: 0,
+      atkTimer: 0,
+      atkCooldown: 0,
+      comboStep: 0,
+      comboResetTimer: 0,
+      raiseArmTimer: 0,
+      auraTimer: 0,
+      auraColor: charId === 'ze' ? '#38bdf8' : '#c084fc',
+      aiTimer: 0
+    };
+  }
+
+  function startMatch(resetWave = true) {
+    if (resetWave) wave = 1;
+    effects = []; floatingTexts = []; pullBeams = [];
+    const hpScale = config.mode === 'survival' ? 1 + (wave - 1) * 0.15 : 1;
+    const p2IsBot = config.mode !== 'local';
+    fighters = [
+      makeFighter(1, config.p1, 360, false, 1),
+      makeFighter(2, config.p2, 1240, p2IsBot, hpScale)
+    ];
+    drawHead(document.getElementById('icon-p1').getContext('2d'), config.p1, 38);
+    drawHead(document.getElementById('icon-p2').getContext('2d'), config.p2, 38);
+    document.getElementById('name-p1').textContent = `P1 • ${config.p1 === 'ze' ? 'Zé do Tranco' : 'Larpador Roxo'}`;
+    document.getElementById('name-p2').textContent = `${p2IsBot ? 'BOT' : 'P2'} • ${config.p2 === 'ze' ? 'Zé do Tranco' : 'Larpador Roxo'}`;
+
+    document.getElementById('menu').style.display = 'none';
+    document.getElementById('banner').style.display = 'none';
+    document.getElementById('hud-top').style.display = 'flex';
+    document.getElementById('touch-hud').style.display = 'block';
+    state = 'playing';
+  }
+
+  document.getElementById('start-btn').addEventListener('click', () => startMatch(true));
+  document.getElementById('rematch-btn').addEventListener('click', () => startMatch(true));
+  document.getElementById('menu-btn').addEventListener('click', () => {
+    state = 'menu';
+    document.getElementById('menu').style.display = 'flex';
+    document.getElementById('hud-top').style.display = 'none';
+    document.getElementById('touch-hud').style.display = 'none';
+    document.getElementById('banner').style.display = 'none';
+  });
+
+  document.getElementById('fs-btn').addEventListener('click', () => {
+    if (!document.fullscreenElement) document.documentElement.requestFullscreen?.().catch(() => {});
+    else document.exitFullscreen?.().catch(() => {});
+  });
+  document.getElementById('mute-btn').addEventListener('click', (e) => {
+    muted = !muted;
+    e.target.textContent = muted ? 'MUDO' : 'SOM';
+  });
+
+  // Editar HUD com localStorage
+  const TOUCH_IDS = ['btn-left', 'btn-down', 'btn-right', 'btn-jump', 'btn-atk', 'btn-pow'];
+  function loadHudPositions() {
+    try {
+      const saved = JSON.parse(localStorage.getItem('sb_hud_v1') || '{}');
+      TOUCH_IDS.forEach(id => {
+        const el = document.getElementById(id);
+        if (saved[id]) {
+          el.style.left = saved[id].left;
+          el.style.top = saved[id].top;
+          el.style.right = 'auto';
+          el.style.bottom = 'auto';
+        }
+      });
+    } catch {}
+  }
+  loadHudPositions();
+
+  document.getElementById('reset-hud-btn').addEventListener('click', () => {
+    localStorage.removeItem('sb_hud_v1');
+    location.reload();
+  });
+
+  document.getElementById('edit-hud-btn').addEventListener('click', (e) => {
+    editHud = !editHud;
+    e.target.classList.toggle('active', editHud);
+    TOUCH_IDS.forEach(id => document.getElementById(id).classList.toggle('editing', editHud));
+  });
+
+  TOUCH_IDS.forEach(id => {
+    const el = document.getElementById(id);
+    let dragging = false;
+    el.addEventListener('pointerdown', (ev) => {
+      if (!editHud) return;
+      dragging = true;
+      el.setPointerCapture(ev.pointerId);
+    });
+    el.addEventListener('pointermove', (ev) => {
+      if (!dragging || !editHud) return;
+      el.style.left = `${Math.max(6, Math.min(window.innerWidth - el.offsetWidth - 6, ev.clientX - el.offsetWidth / 2))}px`;
+      el.style.top = `${Math.max(110, Math.min(window.innerHeight - el.offsetHeight - 6, ev.clientY - el.offsetHeight / 2))}px`;
+      el.style.right = 'auto';
+      el.style.bottom = 'auto';
+    });
+    el.addEventListener('pointerup', () => {
+      if (!dragging) return;
+      dragging = false;
+      const saved = JSON.parse(localStorage.getItem('sb_hud_v1') || '{}');
+      saved[id] = { left: el.style.left, top: el.style.top };
+      localStorage.setItem('sb_hud_v1', JSON.stringify(saved));
+    });
+  });
+
+  // Controles Touch
+  const touchState = { left: false, right: false, down: false };
+  function bindTouch(id, onPress, onRelease) {
+    const el = document.getElementById(id);
+    el.addEventListener('pointerdown', (e) => { if (editHud) return; e.preventDefault(); onPress(); });
+    const end = () => { if (onRelease) onRelease(); };
+    el.addEventListener('pointerup', end);
+    el.addEventListener('pointercancel', end);
+  }
+  bindTouch('btn-left', () => touchState.left = true, () => touchState.left = false);
+  bindTouch('btn-right', () => touchState.right = true, () => touchState.right = false);
+  bindTouch('btn-down', () => { touchState.down = true; fighters[0] && (fighters[0].dropTimer = 0.28); }, () => touchState.down = false);
+  bindTouch('btn-jump', () => jump(fighters[0]));
+  bindTouch('btn-atk', () => normalAttack(fighters[0]));
+  bindTouch('btn-pow', () => specialAttack(fighters[0]));
+
+  // Teclado
+  window.addEventListener('keydown', (e) => {
+    keys[e.code] = true;
+    if (state !== 'playing') return;
+    const p1 = fighters[0], p2 = fighters[1];
+    if (e.code === 'KeyW' || e.code === 'Space') jump(p1);
+    if (e.code === 'KeyS') p1.dropTimer = 0.28;
+    if (e.code === 'KeyJ') normalAttack(p1);
+    if (e.code === 'KeyK') specialAttack(p1);
+
+    if (config.mode === 'local' && p2) {
+      if (e.code === 'ArrowUp') jump(p2);
+      if (e.code === 'ArrowDown') p2.dropTimer = 0.28;
+      if (e.code === 'Numpad1' || e.code === 'Slash') normalAttack(p2);
+      if (e.code === 'Numpad2' || e.code === 'Period') specialAttack(p2);
+    }
+  });
+  window.addEventListener('keyup', (e) => keys[e.code] = false);
+
+  function jump(f) {
+    if (!f || f.stunTimer > 0) return;
+    if (Math.abs(f.vy) < 1 && f.onGround) {
+      f.vy = -640;
+      f.onGround = false;
+      beep(340, 0.07, 'triangle', 0.05);
+    }
+  }
+
+  function addFloatingText(x, y, text, color) {
+    floatingTexts.push({ x, y, text, color, life: 0.75 });
+  }
+
+  // Combos normais (SEM crítico)
+  function normalAttack(f) {
+    if (!f || f.stunTimer > 0 || f.atkCooldown > 0) return;
+    const step = f.comboStep % 3;
+    f.comboStep++;
+    f.comboResetTimer = 0.85;
+    f.atkTimer = 0.18;
+    f.atkCooldown = step === 2 ? 0.42 : 0.24;
+    f.auraTimer = 0.28;
+
+    let dmg = 10, knockX = 190, knockY = -120, range = 115, label = '';
+    if (f.charId === 'ze') {
+      if (step === 0) { label = 'JAB E'; dmg = 9; knockX = 150; f.auraColor = '#38bdf8'; }
+      else if (step === 1) { label = 'JAB D'; dmg = 11; knockX = 180; f.auraColor = '#60a5fa'; }
+      else { label = 'CHUTÃO'; dmg = 18; knockX = 430; knockY = -240; range = 135; f.auraColor = '#facc15'; }
+    } else {
+      if (step === 0) { label = 'CORTE'; dmg = 10; knockX = 170; f.auraColor = '#c084fc'; }
+      else if (step === 1) { label = 'SOMBRA'; dmg = 12; knockX = 210; f.auraColor = '#a855f7'; }
+      else { label = 'ESTOCADA'; dmg = 19; knockX = 470; knockY = -220; range = 145; f.auraColor = '#e879f9'; }
+    }
+
+    effects.push({
+      type: 'slash',
+      x: f.x + f.facing * (range * 0.55),
+      y: f.y - 62,
+      r: step === 2 ? 78 : 56,
+      color: f.auraColor,
+      life: 0.22
+    });
+    beep(step === 2 ? 160 : 250, 0.08, 'sawtooth', 0.05);
+
+    fighters.forEach(t => {
+      if (t === f || t.hp <= 0) return;
+      const dx = t.x - f.x;
+      const dy = Math.abs(t.y - f.y);
+      if (Math.sign(dx || f.facing) === f.facing && Math.abs(dx) <= range && dy < 110) {
+        t.hp = Math.max(0, t.hp - dmg);
+        t.vx = f.facing * knockX;
+        t.vy = knockY;
+        f.power = Math.min(100, f.power + 9);
+                addFloatingText(t.x, t.y - 125, `${label} -${dmg}`, f.auraColor);
+      }
+    });
+  }
+
+  // Especiais (crítico de 10% APENAS nos poderes)
+  function specialAttack(f) {
+    if (!f || f.stunTimer > 0 || f.power < 50) return;
+    const isFull = f.power >= 100;
+    const isCrit = Math.random() < 0.10;
+    const mult = isCrit ? 1.5 : 1;
+
+    if (f.charId === 'larp') {
+      if (!isFull) {
+        // 50-99%: levanta um braço e explode jogando tudo bem longe
+        f.power -= 50;
+        f.raiseArmTimer = 0.28;
+        f.auraTimer = 0.65;
+        f.auraColor = '#c084fc';
+        const dmg = Math.round(34 * mult);
+        const radius = 360;
+        effects.push({ type: 'blast', x: f.x, y: f.y - 60, r: radius, color: '#a855f7', life: 0.45 });
+        beep(110, 0.22, 'sawtooth', 0.09);
+
+        fighters.forEach(t => {
+          if (t === f || t.hp <= 0) return;
+          const dx = t.x - f.x;
+          const dy = t.y - f.y;
+          const dist = Math.hypot(dx, dy) || 1;
+          if (dist <= radius) {
+            const dir = dx >= 0 ? 1 : -1;
+            t.hp = Math.max(0, t.hp - dmg);
+            t.vx = dir * 980;
+            t.vy = -520;
+            addFloatingText(t.x, t.y - 135, `${isCrit ? 'CRÍTICO! ' : ''}EXPLOSÃO -${dmg}`, '#e879f9');
+          }
+        });
+      } else {
+        // 100%: puxão de MUITA distância + atordoamento de 1s
+        f.power = 0;
+        f.auraTimer = 0.7;
+        f.auraColor = '#7e22ce';
+        const dmg = Math.round(28 * mult);
+        const pullRange = 1150;
+        effects.push({ type: 'vortex', x: f.x, y: f.y - 60, r: 220, color: '#7e22ce', life: 0.55 });
+        beep(520, 0.22, 'sine', 0.08);
+
+        fighters.forEach(t => {
+          if (t === f || t.hp <= 0) return;
+          const dist = Math.abs(t.x - f.x);
+          if (dist <= pullRange) {
+            pullBeams.push({ x1: t.x, y1: t.y - 60, x2: f.x, y2: f.y - 60, life: 0.45 });
+            t.x = f.x + (t.x >= f.x ? 78 : -78);
+            t.vx = 0;
+            t.vy = -140;
+            t.stunTimer = 1.0;
+            t.hp = Math.max(0, t.hp - dmg);
+            addFloatingText(t.x, t.y - 140, `${isCrit ? 'CRÍTICO! ' : ''}PUXÃO 1s -${dmg}`, '#facc15');
+          }
+        });
+      }
+      return;
+    }
+
+    // Zé do Tranco: Rasteira Sísmica (50-99%) / Impacto Total (100%)
+    if (!isFull) {
+      f.power -= 50;
+      f.auraTimer = 0.45;
+      f.auraColor = '#facc15';
+      const dmg = Math.round(30 * mult);
+      effects.push({ type: 'blast', x: f.x + f.facing * 90, y: f.y - 15, r: 220, color: '#facc15', life: 0.35 });
+      fighters.forEach(t => {
+        if (t === f || t.hp <= 0) return;
+        if (Math.abs(t.x - f.x) < 300 && Math.abs(t.y - f.y) < 120) {
+          t.hp = Math.max(0, t.hp - dmg);
+          t.vx = f.facing * 640;
+          t.vy = -340;
+          addFloatingText(t.x, t.y - 130, `${isCrit ? 'CRÍTICO! ' : ''}RASTEIRA -${dmg}`, '#facc15');
+        }
+      });
+    } else {
+      f.power = 0;
+      f.auraTimer = 0.65;
+      f.auraColor = '#38bdf8';
+      const dmg = Math.round(52 * mult);
+      effects.push({ type: 'blast', x: f.x + f.facing * 120, y: f.y - 50, r: 300, color: '#38bdf8', life: 0.45 });
+      fighters.forEach(t => {
+        if (t === f || t.hp <= 0) return;
+        if (Math.abs(t.x - f.x) < 380 && Math.abs(t.y - f.y) < 180) {
+          t.hp = Math.max(0, t.hp - dmg);
+          t.vx = f.facing * 920;
+          t.vy = -560;
+          addFloatingText(t.x, t.y - 140, `${isCrit ? 'CRÍTICO! ' : ''}IMPACTO TOTAL -${dmg}`, '#38bdf8');
+        }
+      });
+    }
+  }
+
+  function updateBot(bot, target, dt) {
+    bot.aiTimer -= dt;
+    if (bot.aiTimer > 0 || bot.stunTimer > 0) return;
+    const interval = config.diff === 'easy' ? 0.35 : config.diff === 'hard' ? 0.12 : 0.22;
+    bot.aiTimer = interval;
+
+    const dx = target.x - bot.x;
+    bot.facing = dx >= 0 ? 1 : -1;
+    if (Math.abs(dx) > 125) {
+      bot.vx += bot.facing * 1400 * dt;
+    } else {
+      normalAttack(bot);
+    }
+    if (bot.power >= 50 && Math.abs(dx) < 340 && Math.random() < 0.35) {
+      specialAttack(bot);
+    }
+    if (target.y < bot.y - 90 && Math.random() < 0.25) jump(bot);
+  }
+
+  function update(dt) {
+    if (state !== 'playing') return;
+
+    const plats = PLATFORMS[config.map];
+    const p1 = fighters[0];
+    if (p1 && p1.stunTimer <= 0) {
+      const moveL = keys['KeyA'] || touchState.left;
+      const moveR = keys['KeyD'] || touchState.right;
+      if (moveL) { p1.vx -= 1850 * dt; p1.facing = -1; }
+      if (moveR) { p1.vx += 1850 * dt; p1.facing = 1; }
+    }
+
+    const p2 = fighters[1];
+    if (p2 && config.mode === 'local' && p2.stunTimer <= 0) {
+      if (keys['ArrowLeft']) { p2.vx -= 1850 * dt; p2.facing = -1; }
+      if (keys['ArrowRight']) { p2.vx += 1850 * dt; p2.facing = 1; }
+    }
+
+    fighters.forEach(f => {
+      if (f.hp <= 0) return;
+      f.power = Math.min(100, f.power + dt * 4.5);
+      f.atkTimer = Math.max(0, f.atkTimer - dt);
+      f.atkCooldown = Math.max(0, f.atkCooldown - dt);
+      f.dropTimer = Math.max(0, f.dropTimer - dt);
+      f.stunTimer = Math.max(0, f.stunTimer - dt);
+      f.raiseArmTimer = Math.max(0, f.raiseArmTimer - dt);
+      f.auraTimer = Math.max(0, f.auraTimer - dt);
+      f.comboResetTimer -= dt;
+      if (f.comboResetTimer <= 0) f.comboStep = 0;
+
+      if (f.isBot) {
+        const target = fighters.find(o => o !== f && o.hp > 0);
+        if (target) updateBot(f, target, dt);
+      }
+
+      f.vy += 1550 * dt;
+      f.vx *= Math.pow(0.08, dt);
+      f.x += f.vx * dt;
+      f.y += f.vy * dt;
+
+      f.x = Math.max(50, Math.min(WORLD.w - 50, f.x));
+      f.onGround = false;
+
+      if (f.y >= WORLD.groundY) {
+        f.y = WORLD.groundY;
         f.vy = 0;
         f.onGround = true;
+      } else if (f.dropTimer <= 0 && f.vy >= 0) {
+        for (const pl of plats) {
+          if (f.x >= pl.x && f.x <= pl.x + pl.w && f.y >= pl.y && f.y <= pl.y + pl.h + 18) {
+            f.y = pl.y;
+            f.vy = 0;
+            f.onGround = true;
+            break;
+          }
+        }
+      }
+    });
+
+    effects.forEach(e => e.life -= dt);
+    effects = effects.filter(e => e.life > 0);
+    pullBeams.forEach(b => b.life -= dt);
+    pullBeams = pullBeams.filter(b => b.life > 0);
+    floatingTexts.forEach(t => { t.y -= 42 * dt; t.life -= dt; });
+    floatingTexts = floatingTexts.filter(t => t.life > 0);
+
+    // HUD update
+    if (p1 && p2) {
+      document.getElementById('hp-txt-p1').textContent = `${p1.hp}/${p1.maxHp}`;
+      document.getElementById('hp-txt-p2').textContent = `${p2.hp}/${p2.maxHp}`;
+      document.getElementById('hp-p1').style.width = `${(p1.hp / p1.maxHp) * 100}%`;
+      document.getElementById('hp-p2').style.width = `${(p2.hp / p2.maxHp) * 100}%`;
+      document.getElementById('pow-p1').style.width = `${p1.power}%`;
+      document.getElementById('pow-p2').style.width = `${p2.power}%`;
+      document.getElementById('pow-btn-txt').textContent = `${Math.floor(p1.power)}%`;
+
+      if (p2.hp <= 0) {
+        if (config.mode === 'survival') {
+          wave++;
+          startMatch(false);
+          addFloatingText(WORLD.w / 2, 260, `ONDA ${wave}`, '#facc15');
+        } else {
+          state = 'end';
+          document.getElementById('banner-title').textContent = 'VITÓRIA DO P1!';
+          document.getElementById('banner').style.display = 'block';
+        }
+      } else if (p1.hp <= 0) {
+        state = 'end';
+        document.getElementById('banner-title').textContent = 'DERROTA!';
+        document.getElementById('banner').style.display = 'block';
       }
     }
   }
-  if (f.y >= FLOOR_Y) {
-    f.y = FLOOR_Y;
-    f.vy = 0;
-    f.onGround = true;
-  }
-}
 
-function drawBackground() {
-  if (state.map === "arena") {
-    ctx.fillStyle = "#ffffff";
-    ctx.fillRect(0, 0, canvas.width, canvas.height);
-    ctx.strokeStyle = "#cbd5e1";
-    ctx.lineWidth = 2;
-    ctx.strokeRect(36, 36, 1208, FLOOR_Y - 36);
-  } else {
-    ctx.fillStyle = "#dcfce7";
-    ctx.fillRect(0, 0, canvas.width, FLOOR_Y);
-    for (let i = 0; i < 9; i++) {
-      const tx = 80 + i * 140;
-      ctx.fillStyle = "#78350f";
-      ctx.fillRect(tx - 14, FLOOR_Y - 220, 28, 220);
-      ctx.fillStyle = i % 2 === 0 ? "#166534" : "#15803d";
+  function drawBackground() {
+    if (config.map === 'arena') {
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, WORLD.w, WORLD.h);
+      ctx.strokeStyle = '#eef2f7';
+      ctx.lineWidth = 1;
+      for (let x = 0; x < WORLD.w; x += 60) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, WORLD.h); ctx.stroke(); }
+      for (let y = 0; y < WORLD.h; y += 60) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(WORLD.w, y); ctx.stroke(); }
+    } else {
+      const grad = ctx.createLinearGradient(0, 0, 0, WORLD.h);
+      grad.addColorStop(0, '#0f766e');
+      grad.addColorStop(1, '#14532d');
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, WORLD.w, WORLD.h);
+      ctx.fillStyle = 'rgba(6, 78, 59, 0.55)';
+      for (let x = 40; x < WORLD.w; x += 150) ctx.fillRect(x, 90, 46, WORLD.groundY - 90);
+    }
+
+    ctx.fillStyle = '#0f172a';
+    ctx.fillRect(0, WORLD.groundY, WORLD.w, WORLD.h - WORLD.groundY);
+
+    ctx.fillStyle = config.map === 'arena' ? '#0f172a' : '#166534';
+    for (const pl of PLATFORMS[config.map]) {
       ctx.beginPath();
-      ctx.arc(tx, FLOOR_Y - 235, 66, 0, Math.PI * 2);
+      ctx.roundRect(pl.x, pl.y, pl.w, pl.h, 8);
       ctx.fill();
     }
-    ctx.fillStyle = "#16a34a";
-        ctx.fillRect(0, FLOOR_Y, canvas.width, canvas.height - FLOOR_Y);
   }
 
-  ctx.fillStyle = "#111827";
-  ctx.fillRect(0, FLOOR_Y, canvas.width, 8);
+  function drawFighter(f) {
+    if (f.hp <= 0) return;
 
-  for (const pl of maps[state.map].platforms) {
-    ctx.fillStyle = state.map === "floresta" ? "#15803d" : "#111827";
-    ctx.fillRect(pl.x, pl.y, pl.w, pl.h);
-    ctx.strokeStyle = "#0f172a";
-    ctx.lineWidth = 2;
-    ctx.strokeRect(pl.x, pl.y, pl.w, pl.h);
-  }
-}
-
-function drawFighter(f) {
-  const h = f.crouching ? 56 : 82;
-  const torsoTop = f.y - h;
-  ctx.save();
-  ctx.strokeStyle = f.hitFlash > 0 ? "#ef4444" : (f.charId === "larpador" ? "#7e22ce" : "#111");
-  ctx.lineWidth = 6;
-  ctx.lineCap = "round";
-
-  ctx.beginPath();
-  ctx.moveTo(f.x, f.y - 26);
-  ctx.lineTo(f.x, torsoTop);
-  ctx.stroke();
-
-  const legSwing = Math.sin(f.x * 0.08) * (Math.abs(f.vx) > 0.6 ? 14 : 4);
-  ctx.beginPath();
-  ctx.moveTo(f.x, f.y - 26);
-  ctx.lineTo(f.x - legSwing, f.y);
-  ctx.moveTo(f.x, f.y - 26);
-  ctx.lineTo(f.x + legSwing, f.y);
-  ctx.stroke();
-
-  const reach = f.atkTimer > 0 ? (f.spType === "impacto" ? 72 : 46) : 22;
-  ctx.beginPath();
-  ctx.moveTo(f.x, torsoTop + 14);
-  ctx.lineTo(f.x + f.facing * reach, torsoTop + 16);
-  ctx.stroke();
-
-  drawHead(ctx, f.charId, f.x, torsoTop - 16, 20);
-  ctx.restore();
-}
-
-function syncHud() {
-  const hp1 = Math.max(0, p1.hp);
-  const hp2Pct = (Math.max(0, p2.hp) / p2.maxHp) * 200;
-  document.getElementById("hp1a").style.width = `${Math.min(100, hp1)}%`;
-  document.getElementById("hp1b").style.width = `${Math.max(0, Math.min(100, hp1 - 100))}%`;
-  document.getElementById("hp2a").style.width = `${Math.min(100, hp2Pct)}%`;
-  document.getElementById("hp2b").style.width = `${Math.max(0, Math.min(100, hp2Pct - 100))}%`;
-  document.getElementById("pwr1").style.width = `${p1.power}%`;
-  document.getElementById("pwr2").style.width = `${p2.power}%`;
-
-  const i1 = document.getElementById("icon1").getContext("2d");
-  const i2 = document.getElementById("icon2").getContext("2d");
-  i1.clearRect(0, 0, 44, 44);
-  i2.clearRect(0, 0, 44, 44);
-  drawHead(i1, p1.charId, 22, 24, 15);
-  drawHead(i2, p2.charId, 22, 24, 15);
-}
-
-function loop() {
-  if (state.running) {
-    if (state.hitstop > 0) {
-      state.hitstop--;
-    } else {
-      readInputs();
-      updateFighter(p1, p2);
-      updateFighter(p2, p1);
-      if (p2.hp <= 0 && state.mode === "survival") {
-        state.kills++;
-        state.wave++;
-        p1.hp = Math.min(MAX_HP, p1.hp + 55);
-        p1.x = 340;
-        p1.vx = 0;
-        spawnWaveBot(state.wave);
-      } else if (p1.hp <= 0 || p2.hp <= 0) {
-        state.running = false;
-        const koSub = document.getElementById("koSub");
-        if (state.mode === "survival") {
-          document.getElementById("koText").textContent = "FIM DA RUN!";
-          koSub.textContent = `Você chegou na Onda ${state.wave} · Bots derrotados: ${state.kills}`;
-        } else {
-          const winner = p1.hp > 0 ? "P1 VENCEU!" : (state.mode === "bot" ? "BOT VENCEU!" : "P2 fez oque não deveria
-        koOverlay.classList.remove("hidden");
-      }
+    // Aura reforçada
+    if (f.auraTimer > 0) {
+      ctx.save();
+      ctx.globalAlpha = Math.min(0.65, f.auraTimer * 1.4);
+      ctx.fillStyle = f.auraColor;
+      ctx.beginPath();
+      ctx.arc(f.x, f.y - 62, 68, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
     }
+
+    // Silhueta stickman + contorno de time
+    ctx.save();
+    ctx.strokeStyle = f.slot === 1 ? '#2563eb' : '#dc2626';
+    ctx.lineWidth = 5;
+    ctx.lineCap = 'round';
+
+    // Pernas
+    ctx.beginPath();
+    ctx.moveTo(f.x, f.y - 44); ctx.lineTo(f.x - 16, f.y);
+    ctx.moveTo(f.x, f.y - 44); ctx.lineTo(f.x + 16, f.y);
+    ctx.stroke();
+
+    // Tronco
+    ctx.fillStyle = '#111827';
+    ctx.beginPath(); ctx.roundRect(f.x - 13, f.y - 88, 26, 48, 10); ctx.fill();
+    ctx.stroke();
+
+    // Braços (com pose de levantar o braço na explosão do Larpador)
+    ctx.beginPath();
+    ctx.moveTo(f.x - f.facing * 12, f.y - 80);
+    ctx.lineTo(f.x - f.facing * 32, f.y - 54);
+    ctx.moveTo(f.x + f.facing * 12, f.y - 80);
+    if (f.raiseArmTimer > 0) {
+      ctx.lineTo(f.x + f.facing * 16, f.y - 145);
+    } else {
+      ctx.lineTo(f.x + f.facing * 34, f.y - (f.atkTimer > 0 ? 78 : 54));
+    }
+    ctx.stroke();
+
+    // Cabeça + acessório
+    ctx.fillStyle = '#111827';
+    ctx.beginPath(); ctx.arc(f.x, f.y - 106, 20, 0, Math.PI * 2); ctx.fill();
+    ctx.stroke();
+
+    ctx.fillStyle = '#ffffff';
+    ctx.beginPath();
+    ctx.arc(f.x + f.facing * 6, f.y - 108, 3.5, 0, Math.PI * 2);
+    ctx.arc(f.x + f.facing * 14, f.y - 108, 3.5, 0, Math.PI * 2);
+    ctx.fill();
+
+    if (f.charId === 'ze') {
+      ctx.fillStyle = '#16a34a';
+      ctx.beginPath(); ctx.arc(f.x, f.y - 114, 21, Math.PI, 0); ctx.fill();
+      ctx.fillStyle = '#facc15';
+      ctx.fillRect(f.x - 20, f.y - 118, 40, 6);
+      ctx.fillStyle = '#2563eb';
+      ctx.fillRect(f.x + (f.facing > 0 ? 2 : -26), f.y - 116, 24, 5);
+    } else {
+      ctx.fillStyle = '#7e22ce';
+      ctx.beginPath();
+      ctx.moveTo(f.x - 16, f.y - 122);
+      ctx.lineTo(f.x, f.y - 146);
+      ctx.lineTo(f.x + 16, f.y - 122);
+      ctx.closePath(); ctx.fill();
+    }
+
+    if (f.stunTimer > 0) {
+      ctx.fillStyle = '#facc15';
+      ctx.font = 'bold 14px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('★ ATORDOADO ★', f.x, f.y - 156);
+    }
+    ctx.restore();
   }
 
-  ctx.save();
-  if (state.shake > 0) {
-    ctx.translate((Math.random() - 0.5) * state.shake, (Math.random() - 0.5) * state.shake);
-    state.shake *= 0.85;
-  }
-  drawBackground();
-  drawFighter(p1);
-  drawFighter(p2);
+  function render() {
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
 
-  for (let i = state.fx.length - 1; i >= 0; i--) {
-    const item = state.fx[i];
-    ctx.font = "900 22px system-ui";
-    ctx.fillStyle = item.color;
-    ctx.textAlign = "center";
-    ctx.fillText(item.text, item.x, item.y);
-    item.y -= 1.3;
-    item.life--;
-    if (item.life <= 0) state.fx.splice(i, 1);
-  }
-  ctx.restore();
+    // Enquadramento estável sem zoom bugado (mantém mapa amplo e ambos os lutadores visíveis)
+    const scale = Math.min(canvas.width / WORLD.w, canvas.height / WORLD.h);
+    const offsetX = (canvas.width - WORLD.w * scale) * 0.5;
+    const offsetY = (canvas.height - WORLD.h * scale) * 0.5 + 18;
 
-  if (!hud.classList.contains("hidden")) syncHud();
+    ctx.save();
+    ctx.translate(offsetX, offsetY);
+    ctx.scale(scale, scale);
+
+    drawBackground();
+
+    for (const b of pullBeams) {
+      ctx.save();
+      ctx.strokeStyle = '#c084fc';
+      ctx.lineWidth = 10 * (b.life / 0.45);
+      ctx.beginPath(); ctx.moveTo(b.x1, b.y1); ctx.lineTo(b.x2, b.y2); ctx.stroke();
+      ctx.restore();
+    }
+
+    for (const e of effects) {
+      ctx.save();
+      ctx.globalAlpha = Math.max(0, e.life * 2.2);
+      ctx.strokeStyle = e.color;
+      ctx.lineWidth = 8;
+      ctx.beginPath();
+      ctx.arc(e.x, e.y, e.r * (1.15 - e.life), 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    fighters.forEach(drawFighter);
+
+    for (const t of floatingTexts) {
+      ctx.save();
+      ctx.fillStyle = t.color;
+      ctx.strokeStyle = '#0f172a';
+      ctx.lineWidth = 4;
+      ctx.font = '900 26px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.strokeText(t.text, t.x, t.y);
+      ctx.fillText(t.text, t.x, t.y);
+      ctx.restore();
+    }
+
+    ctx.restore();
+  }
+
+  let lastTime = performance.now();
+  function loop(now) {
+    const dt = Math.min(0.033, (now - lastTime) / 1000);
+    lastTime = now;
+    update(dt);
+    render();
+    requestAnimationFrame(loop);
+  }
   requestAnimationFrame(loop);
-}
-loop();
+})();
 </script>
 </body>
 </html>
