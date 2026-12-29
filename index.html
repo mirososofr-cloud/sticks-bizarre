@@ -15,58 +15,67 @@
     position: relative; width: 100vw; height: 100vh;
     display: flex; align-items: center; justify-content: center;
   }
-  canvas {
+  #c {
     width: 100%; height: 100%; max-width: 1280px; max-height: 720px;
     background: #ffffff; border: 3px solid #1b1f24; box-shadow: 0 20px 60px rgba(0,0,0,.65);
+    display: block;
+  }
+  #zeHead, #larpHead {
+    width: 84px; height: 84px; flex-shrink: 0; border-radius: 14px;
+    background: rgba(255,255,255,0.06); border: 1.5px solid rgba(255,255,255,0.16);
+  }
+  #icon1, #icon2 {
+    width: 44px; height: 44px; flex-shrink: 0; border-radius: 8px;
   }
   .overlay {
     position: absolute; inset: 0; display: flex; flex-direction: column;
-    align-items: center; justify-content: center; gap: 18px;
-    background: rgba(12, 14, 18, 0.88); color: #f5f7fa; padding: 20px; z-index: 10;
+    align-items: center; justify-content: center; gap: 16px;
+    background: rgba(12, 14, 18, 0.92); color: #f5f7fa; padding: 16px; z-index: 10;
+    overflow-y: auto;
   }
   .hidden { display: none !important; }
   .menuHeader {
-    display: flex; align-items: center; justify-content: center; gap: 22px; flex-wrap: wrap;
+    display: flex; align-items: center; justify-content: center; gap: 14px; flex-wrap: wrap;
   }
   .titleBox { text-align: center; }
   .titleBox h1 {
-    margin: 0; font-size: clamp(32px, 6vw, 64px); letter-spacing: 3px;
+    margin: 0; font-size: clamp(28px, 5.5vw, 60px); letter-spacing: 3px;
     text-transform: uppercase; font-weight: 900;
   }
   .titleBox .sub {
     margin-top: 2px; font-size: 13px; letter-spacing: 6px; color: #9aa4b2; font-weight: 800;
   }
-  .menuBtns { display: flex; gap: 14px; flex-wrap: wrap; justify-content: center; }
+  .menuBtns { display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; }
   button {
     background: #f5f7fa; color: #111; border: 2px solid #111; border-radius: 10px;
-    padding: 12px 24px; font-size: 16px; font-weight: 800; cursor: pointer;
+    padding: 11px 20px; font-size: 15px; font-weight: 800; cursor: pointer;
     transition: transform .08s ease, background .15s ease;
   }
   button:active { transform: scale(0.96); }
   button.active { background: #16a34a; color: #fff; border-color: #dcfce7; }
   .panel {
     background: #171b22; border: 2px solid #2b3240; border-radius: 14px;
-    padding: 18px; width: min(680px, 94vw); display: flex; flex-direction: column; gap: 14px;
+    padding: 16px; width: min(680px, 95vw); display: flex; flex-direction: column; gap: 12px;
   }
-  .row { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
+  .row { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; }
   .label { font-size: 12px; text-transform: uppercase; letter-spacing: 1.5px; color: #9aa4b2; font-weight: 700; text-align: center; }
   .hudTop {
     position: absolute; top: 10px; left: 50%; transform: translateX(-50%);
     width: min(1220px, 96vw); display: flex; justify-content: space-between; align-items: flex-start;
-    gap: 14px; pointer-events: none; z-index: 5;
+    gap: 10px; pointer-events: none; z-index: 5;
   }
   .hpCard {
     flex: 1; background: rgba(255,255,255,.92); border: 2px solid #111; border-radius: 10px;
-    padding: 6px 10px; display: flex; align-items: center; gap: 10px;
+    padding: 6px 10px; display: flex; align-items: center; gap: 8px; min-width: 0;
   }
   .hpCard.p2 { flex-direction: row-reverse; text-align: right; }
-  .bars { flex: 1; display: flex; flex-direction: column; gap: 4px; }
+  .bars { flex: 1; display: flex; flex-direction: column; gap: 4px; min-width: 0; }
   .bar { height: 10px; background: #e5e7eb; border: 1.5px solid #111; border-radius: 4px; overflow: hidden; }
   .fill { height: 100%; background: #dc2626; transition: width .08s linear; }
   .pwrFill { height: 100%; background: #2563eb; transition: width .08s linear; }
   .centerHud {
-    background: rgba(17,17,17,.9); color: #fff; border-radius: 10px; padding: 6px 14px;
-    font-weight: 800; font-size: 14px; text-align: center; min-width: 110px;
+    background: rgba(17,17,17,.92); color: #fff; border-radius: 10px; padding: 6px 12px;
+    font-weight: 800; font-size: 13px; text-align: center; min-width: 112px; flex-shrink: 0;
   }
   .touchControls {
     position: absolute; bottom: 12px; left: 12px; right: 12px;
@@ -75,14 +84,14 @@
   }
   .pad { display: flex; gap: 8px; pointer-events: auto; }
   .tbtn {
-    width: 56px; height: 56px; border-radius: 14px; padding: 0; font-size: 14px;
-    background: rgba(255,255,255,0.84); color: #111; border: 2px solid #111;
+    width: 54px; height: 54px; border-radius: 14px; padding: 0; font-size: 13px;
+    background: rgba(255,255,255,0.86); color: #111; border: 2px solid #111;
   }
-  .tbtn.special { background: rgba(37,99,235,0.9); color: #fff; }
+  .tbtn.special { background: rgba(37,99,235,0.92); color: #fff; }
   .koBanner {
-    position: absolute; inset: 0; background: rgba(0,0,0,.72); color: #fff;
+    position: absolute; inset: 0; background: rgba(0,0,0,.76); color: #fff;
     display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px;
-    z-index: 12;
+    z-index: 12; text-align: center; padding: 16px;
   }
 </style>
 </head>
@@ -115,16 +124,17 @@
 
   <div id="menuOverlay" class="overlay">
     <div class="menuHeader">
-      <canvas id="zeHead" width="110" height="110"></canvas>
+      <canvas id="zeHead" width="84" height="84"></canvas>
       <div class="titleBox">
         <h1>STICK BIZARRO</h1>
         <div class="sub">PVP</div>
       </div>
-      <canvas id="larpHead" width="110" height="110"></canvas>
+      <canvas id="larpHead" width="84" height="84"></canvas>
     </div>
     <div class="menuBtns">
       <button id="btnBot">1P VS BOT</button>
       <button id="btnLocal">LOCAL</button>
+      <button id="btnSurvival">SOBREVIVÊNCIA</button>
     </div>
   </div>
 
@@ -152,7 +162,7 @@
           <button class="charBtn active" data-slot="1" data-char="ze">P1: ZÉ DO TRANCO</button>
           <button class="charBtn" data-slot="1" data-char="larpador">P1: LARPADOR ROXO</button>
         </div>
-        <div class="row" style="margin-top:8px">
+        <div id="p2CharSection" class="row" style="margin-top:8px">
           <button class="charBtn" data-slot="2" data-char="ze">P2: ZÉ DO TRANCO</button>
           <button class="charBtn active" data-slot="2" data-char="larpador">P2: LARPADOR ROXO</button>
         </div>
@@ -165,7 +175,8 @@
   </div>
 
   <div id="koOverlay" class="koBanner hidden">
-    <h2 id="koText" style="margin:0;font-size:44px">KO!</h2>
+    <h2 id="koText" style="margin:0;font-size:40px">KO!</h2>
+    <div id="koSub" style="font-size:15px;color:#cbd5e1"></div>
     <div class="row">
       <button id="btnRematch" class="active">REVANCHE</button>
       <button id="btnMenu">MENU</button>
@@ -191,15 +202,17 @@ const canvas = document.getElementById("c");
 const ctx = canvas.getContext("2d");
 
 const FLOOR_Y = 590;
-const MAX_HP = 200; // barra dobrada: 100 + 100
+const MAX_HP = 200;
 
 const state = {
   running: false,
-  mode: "bot", // "bot" | "local"
+  mode: "bot", // "bot" | "local" | "survival"
   diff: "medio",
   map: "arena",
   p1Char: "ze",
   p2Char: "larpador",
+  wave: 1,
+  kills: 0,
   shake: 0,
   hitstop: 0,
   fx: []
@@ -217,7 +230,7 @@ const maps = {
   floresta: {
     name: "FLORESTA",
     platforms: [
-      { x: 470, y: 430, w: 340, h: 16 } // apenas uma plataforma no meio
+      { x: 470, y: 430, w: 340, h: 16 }
     ]
   }
 };
@@ -227,7 +240,6 @@ function drawHead(targetCtx, charId, cx, cy, r) {
   targetCtx.translate(cx, cy);
   const isPurple = charId === "larpador";
 
-  // cabeça stickman
   targetCtx.fillStyle = isPurple ? "#3b0764" : "#fff";
   targetCtx.strokeStyle = isPurple ? "#a855f7" : "#111";
   targetCtx.lineWidth = Math.max(3, r * 0.14);
@@ -236,13 +248,11 @@ function drawHead(targetCtx, charId, cx, cy, r) {
   targetCtx.fill();
   targetCtx.stroke();
 
-  // olhos
   targetCtx.fillStyle = isPurple ? "#e9d5ff" : "#111";
   targetCtx.fillRect(-r * 0.35, -r * 0.15, r * 0.22, r * 0.22);
   targetCtx.fillRect(r * 0.14, -r * 0.15, r * 0.22, r * 0.22);
 
   if (!isPurple) {
-    // boné brasileiro do Zé do Tranco
     targetCtx.fillStyle = "#15803d";
     targetCtx.beginPath();
     targetCtx.arc(0, -r * 0.32, r * 1.02, Math.PI, 0);
@@ -250,18 +260,15 @@ function drawHead(targetCtx, charId, cx, cy, r) {
     targetCtx.fill();
     targetCtx.stroke();
 
-    // faixa amarela e detalhe azul
     targetCtx.fillStyle = "#facc15";
     targetCtx.fillRect(-r * 0.98, -r * 0.56, r * 1.96, r * 0.28);
     targetCtx.fillStyle = "#1d4ed8";
     targetCtx.beginPath();
     targetCtx.arc(0, -r * 0.65, r * 0.24, 0, Math.PI * 2);
     targetCtx.fill();
-    // aba
     targetCtx.fillStyle = "#15803d";
     targetCtx.fillRect(-r * 0.2, -r * 0.42, r * 1.45, r * 0.22);
   } else {
-    // detalhe roxo do larpador
     targetCtx.strokeStyle = "#c084fc";
     targetCtx.beginPath();
     targetCtx.moveTo(-r * 0.7, -r * 0.8);
@@ -273,22 +280,24 @@ function drawHead(targetCtx, charId, cx, cy, r) {
 }
 
 function renderMenuHeads() {
-  const z = document.getElementById("zeHead").getContext("2d");
-  const l = document.getElementById("larpHead").getContext("2d");
-  z.clearRect(0, 0, 110, 110);
-  l.clearRect(0, 0, 110, 110);
-  drawHead(z, "ze", 55, 62, 34);
-  drawHead(l, "larpador", 55, 62, 34);
+  try {
+    const z = document.getElementById("zeHead").getContext("2d");
+    const l = document.getElementById("larpHead").getContext("2d");
+    z.clearRect(0, 0, 84, 84);
+    l.clearRect(0, 0, 84, 84);
+    drawHead(z, "ze", 42, 48, 24);
+    drawHead(l, "larpador", 42, 48, 24);
+  } catch (_) {}
 }
 renderMenuHeads();
 
-function makeFighter(id, charId, x, facing) {
+function makeFighter(id, charId, x, facing, maxHp = MAX_HP) {
   return {
     id, charId, x, y: FLOOR_Y, vx: 0, vy: 0, facing,
-    hp: MAX_HP, power: 0,
+    maxHp, hp: maxHp, power: 0,
     onGround: false, crouching: false, dropTimer: 0,
     atkTimer: 0, atkCd: 0, spType: null,
-    invuln: 0, hitFlash: 0,
+    hitFlash: 0,
     input: { left: false, right: false, down: false, jump: false, atk: false, sp: false }
   };
 }
@@ -312,27 +321,28 @@ document.querySelectorAll(".tbtn").forEach((btn) => {
   btn.addEventListener("pointerleave", off);
 });
 
-// navegação do menu
 const menuOverlay = document.getElementById("menuOverlay");
 const setupOverlay = document.getElementById("setupOverlay");
 const koOverlay = document.getElementById("koOverlay");
 const hud = document.getElementById("hud");
 const touchHud = document.getElementById("touchHud");
 
-document.getElementById("btnBot").onclick = () => {
-  state.mode = "bot";
-  document.getElementById("diffSection").classList.remove("hidden");
-  document.getElementById("setupTitle").textContent = "1P VS BOT — ESCOLHA";
+function openSetup(mode) {
+  state.mode = mode;
+  document.getElementById("diffSection").classList.toggle("hidden", mode === "local");
+  document.getElementById("p2CharSection").classList.toggle("hidden", mode === "survival");
+  document.getElementById("setupTitle").textContent =
+    mode === "bot" ? "1P VS BOT — ESCOLHA" :
+    mode === "local" ? "LOCAL (2 JOGADORES) — ESCOLHA" :
+    "SOBREVIVÊNCIA (ONDAS) — ESCOLHA";
   menuOverlay.classList.add("hidden");
   setupOverlay.classList.remove("hidden");
-};
-document.getElementById("btnLocal").onclick = () => {
-  state.mode = "local";
-  document.getElementById("diffSection").classList.add("hidden");
-  document.getElementById("setupTitle").textContent = "LOCAL (2 JOGADORES) — ESCOLHA";
-  menuOverlay.classList.add("hidden");
-  setupOverlay.classList.remove("hidden");
-};
+}
+
+document.getElementById("btnBot").onclick = () => openSetup("bot");
+document.getElementById("btnLocal").onclick = () => openSetup("local");
+document.getElementById("btnSurvival").onclick = () => openSetup("survival");
+
 document.getElementById("btnBack").onclick = () => {
   setupOverlay.classList.add("hidden");
   menuOverlay.classList.remove("hidden");
@@ -355,16 +365,32 @@ document.querySelectorAll(".charBtn").forEach((b) => b.onclick = () => {
   else state.p2Char = b.dataset.char;
 });
 
+function spawnWaveBot(waveNum) {
+  const charId = waveNum % 2 === 0 ? "ze" : "larpador";
+  const botHp = Math.min(340, MAX_HP + (waveNum - 1) * 25);
+  p2 = makeFighter(2, charId, 940, -1, botHp);
+  document.getElementById("roundTxt").textContent = `ONDA ${waveNum}`;
+  state.fx.push({ x: 640, y: 240, text: `ONDA ${waveNum}!`, color: "#111827", life: 45 });
+}
+
 function startMatch() {
-  p1 = makeFighter(1, state.p1Char, 340, 1);
-  p2 = makeFighter(2, state.p2Char, 940, -1);
+  state.wave = 1;
+  state.kills = 0;
+  p1 = makeFighter(1, state.p1Char, 340, 1, MAX_HP);
+  if (state.mode === "survival") {
+    spawnWaveBot(1);
+  } else {
+    p2 = makeFighter(2, state.p2Char, 940, -1, MAX_HP);
+    document.getElementById("roundTxt").textContent = "ROUND 1";
+  }
   state.fx = [];
   state.running = true;
   setupOverlay.classList.add("hidden");
   koOverlay.classList.add("hidden");
   hud.classList.remove("hidden");
   touchHud.classList.remove("hidden");
-  document.getElementById("mapTxt").textContent = maps[state.map].name;
+  document.getElementById("mapTxt").textContent =
+    state.mode === "survival" ? `${maps[state.map].name} · SOBREV.` : maps[state.map].name;
 }
 
 document.getElementById("btnStart").onclick = startMatch;
@@ -396,23 +422,24 @@ function readInputs() {
       sp: Boolean(keys["ShiftRight"] || keys["Comma"])
     };
   } else {
-    // IA simples por dificuldade
     const dx = p1.x - p2.x;
     const dist = Math.abs(dx);
-    const react = state.diff === "dificil" ? 0.9 : state.diff === "medio" ? 0.55 : 0.25;
+    const waveBoost = state.mode === "survival" ? Math.min(0.35, (state.wave - 1) * 0.06) : 0;
+    const baseReact = state.diff === "dificil" ? 0.9 : state.diff === "medio" ? 0.55 : 0.25;
+    const react = Math.min(0.98, baseReact + waveBoost);
     p2.input = {
-      left: dist > 110 && dx < 0 && Math.random() < react + 0.2,
-      right: dist > 110 && dx > 0 && Math.random() < react + 0.2,
+      left: dist > 105 && dx < 0 && Math.random() < react + 0.2,
+      right: dist > 105 && dx > 0 && Math.random() < react + 0.2,
       down: p1.y < p2.y - 60 && Math.random() < 0.03 * react,
       jump: (p1.y < p2.y - 80 || dist < 70) && Math.random() < 0.04 * react,
-      atk: dist < 115 && p2.atkCd <= 0 && Math.random() < 0.14 * react,
-      sp: dist < 240 && p2.power >= 50 && Math.random() < 0.05 * react
+      atk: dist < 115 && p2.atkCd <= 0 && Math.random() < 0.15 * react,
+      sp: dist < 245 && p2.power >= 50 && Math.random() < 0.06 * react
     };
   }
 }
 
 function dealHit(attacker, defender, baseDmg, knockX, knockY, label) {
-  const isCrit = Math.random() < 0.10; // 10% crítico
+  const isCrit = Math.random() < 0.10;
   const dmg = Math.round(baseDmg * (isCrit ? 1.5 : 1));
   defender.hp = Math.max(0, defender.hp - dmg);
   defender.vx = attacker.facing * knockX;
@@ -452,7 +479,6 @@ function updateFighter(f, opp) {
     f.onGround = false;
   }
 
-  // ataque normal
   if (inp.atk && f.atkCd <= 0 && f.atkTimer <= 0) {
     f.atkTimer = 12;
     f.atkCd = 22;
@@ -462,7 +488,6 @@ function updateFighter(f, opp) {
     }
   }
 
-  // especiais: rasteira sísmica (50-99%) e impacto total (100%)
   if (inp.sp && f.power >= 50 && f.atkTimer <= 0) {
     if (f.power >= 100) {
       f.power = 0;
@@ -515,7 +540,6 @@ function drawBackground() {
     ctx.lineWidth = 2;
     ctx.strokeRect(36, 36, 1208, FLOOR_Y - 36);
   } else {
-    // floresta: céu suave, árvores no fundo, grama e 1 plataforma no meio
     ctx.fillStyle = "#dcfce7";
     ctx.fillRect(0, 0, canvas.width, FLOOR_Y);
     for (let i = 0; i < 9; i++) {
@@ -528,14 +552,12 @@ function drawBackground() {
       ctx.fill();
     }
     ctx.fillStyle = "#16a34a";
-    ctx.fillRect(0, FLOOR_Y, canvas.width, canvas.height - FLOOR_Y);
+        ctx.fillRect(0, FLOOR_Y, canvas.width, canvas.height - FLOOR_Y);
   }
 
-  // chão principal
   ctx.fillStyle = "#111827";
   ctx.fillRect(0, FLOOR_Y, canvas.width, 8);
 
-  // plataformas
   for (const pl of maps[state.map].platforms) {
     ctx.fillStyle = state.map === "floresta" ? "#15803d" : "#111827";
     ctx.fillRect(pl.x, pl.y, pl.w, pl.h);
@@ -553,13 +575,11 @@ function drawFighter(f) {
   ctx.lineWidth = 6;
   ctx.lineCap = "round";
 
-  // corpo
   ctx.beginPath();
   ctx.moveTo(f.x, f.y - 26);
   ctx.lineTo(f.x, torsoTop);
   ctx.stroke();
 
-  // pernas
   const legSwing = Math.sin(f.x * 0.08) * (Math.abs(f.vx) > 0.6 ? 14 : 4);
   ctx.beginPath();
   ctx.moveTo(f.x, f.y - 26);
@@ -568,25 +588,23 @@ function drawFighter(f) {
   ctx.lineTo(f.x + legSwing, f.y);
   ctx.stroke();
 
-    // braço de ataque
   const reach = f.atkTimer > 0 ? (f.spType === "impacto" ? 72 : 46) : 22;
   ctx.beginPath();
   ctx.moveTo(f.x, torsoTop + 14);
   ctx.lineTo(f.x + f.facing * reach, torsoTop + 16);
   ctx.stroke();
 
-  // cabeça personalizada
   drawHead(ctx, f.charId, f.x, torsoTop - 16, 20);
   ctx.restore();
 }
 
 function syncHud() {
   const hp1 = Math.max(0, p1.hp);
-  const hp2 = Math.max(0, p2.hp);
+  const hp2Pct = (Math.max(0, p2.hp) / p2.maxHp) * 200;
   document.getElementById("hp1a").style.width = `${Math.min(100, hp1)}%`;
   document.getElementById("hp1b").style.width = `${Math.max(0, Math.min(100, hp1 - 100))}%`;
-  document.getElementById("hp2a").style.width = `${Math.min(100, hp2)}%`;
-  document.getElementById("hp2b").style.width = `${Math.max(0, Math.min(100, hp2 - 100))}%`;
+  document.getElementById("hp2a").style.width = `${Math.min(100, hp2Pct)}%`;
+  document.getElementById("hp2b").style.width = `${Math.max(0, Math.min(100, hp2Pct - 100))}%`;
   document.getElementById("pwr1").style.width = `${p1.power}%`;
   document.getElementById("pwr2").style.width = `${p2.power}%`;
 
@@ -606,10 +624,21 @@ function loop() {
       readInputs();
       updateFighter(p1, p2);
       updateFighter(p2, p1);
-      if (p1.hp <= 0 || p2.hp <= 0) {
+      if (p2.hp <= 0 && state.mode === "survival") {
+        state.kills++;
+        state.wave++;
+        p1.hp = Math.min(MAX_HP, p1.hp + 55);
+        p1.x = 340;
+        p1.vx = 0;
+        spawnWaveBot(state.wave);
+      } else if (p1.hp <= 0 || p2.hp <= 0) {
         state.running = false;
-        const winner = p1.hp > 0 ? "P1 VENCEU!" : (state.mode === "bot" ? "BOT VENCEU!" : "P2 VENCEU!");
-        document.getElementById("koText").textContent = winner;
+        const koSub = document.getElementById("koSub");
+        if (state.mode === "survival") {
+          document.getElementById("koText").textContent = "FIM DA RUN!";
+          koSub.textContent = `Você chegou na Onda ${state.wave} · Bots derrotados: ${state.kills}`;
+        } else {
+          const winner = p1.hp > 0 ? "P1 VENCEU!" : (state.mode === "bot" ? "BOT VENCEU!" : "P2 fez oque não deveria
         koOverlay.classList.remove("hidden");
       }
     }
