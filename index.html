@@ -418,7 +418,7 @@ function startGame(selectedMode) {
   mode = selectedMode || pendingMode || 'bot';
   const isNet = mode === 'net';
   p1 = makeFighter(1, 260, selectedChars[1], false);
-  p2 = makeFighter(2, 1020, selectedChars[2], mode === 'bot' && !isNet);
+  p2 = makeFighter(2, 1020, selectedChars[2], mode === 'bot');
   effects = []; popups = []; shake = 0; running = true;
   document.getElementById('menu').style.display = 'none';
   document.getElementById('charSelect').style.display = 'none';
@@ -776,11 +776,20 @@ function loop() {
           gameOverVisible: document.getElementById('gameover')?.style.display === 'flex'
         });
       } else {
-        p2.isBot = false;
-        window.net.sendInput(p1Input);
-        if (window.net.snap) window.applySnap(window.net.snap);
-        syncPowerBtn();
-      }
+              p2.isBot = false;
+    const guestInput = {
+      left: !!(keys['KeyA'] || keys['ArrowLeft'] || keys['touch_left']),
+      right: !!(keys['KeyD'] || keys['ArrowRight'] || keys['touch_right']),
+      down: !!(keys['KeyS'] || keys['ArrowDown'] || keys['touch_down']),
+      jump: !!(keys['KeyW'] || keys['ArrowUp'] || keys['touch_jump']),
+      atk: !!(keys['KeyJ'] || keys['KeyL'] || keys['touch_atk']),
+      pow: !!(keys['KeyK'] || keys['Semicolon'] || keys['touch_pow']),
+      dash: !!(keys['ShiftLeft'] || keys['ShiftRight'] || keys['KeyI'] || keys['Enter'] || keys['touch_dash'])
+    };
+    window.net.sendInput(guestInput);
+    if (window.net.snap) window.applySnap(window.net.snap);
+    syncPowerBtn();
+  }
     } else {
       updateFighter(p1, p2, p1Input);
       updateFighter(p2, p1, p2Input);
@@ -935,11 +944,12 @@ loop();
     c.on("data", (d) => {
       if (!d) return;
       if (d.type === "input") {
-        rxCount++;
-        window.net.remoteInput = d.input || {};
-        if (typeof p2 !== "undefined") p2.isBot = false;
-        if (isHost && rxCount % 15 === 0) st(`host ok (${rxCount})`);
+  rxCount++;
+  window.net.remoteInput = d.input || {};
+  if (typeof p2 !== "undefined") p2.isBot = false;
+  if (isHost) st(`host ok (${rxCount})`);
       }
+
       if (d.type === "snap") window.net.snap = d.snap;
       if (d.type === "start" && d.chars) {
         selectedChars = { ...d.chars };
