@@ -416,14 +416,15 @@ let p2 = makeFighter(2, 1020, 'larp', true);
 function startGame(selectedMode) {
   ensureAudio();
   mode = selectedMode || pendingMode || 'bot';
+  const isNet = mode === 'net';
   p1 = makeFighter(1, 260, selectedChars[1], false);
-  p2 = makeFighter(2, 1020, selectedChars[2], mode === 'bot');
+  p2 = makeFighter(2, 1020, selectedChars[2], mode === 'bot' && !isNet);
   effects = []; popups = []; shake = 0; running = true;
   document.getElementById('menu').style.display = 'none';
   document.getElementById('charSelect').style.display = 'none';
-  document.getElementById('gameover').style.display = 'none';
-    syncNetBox();
-  if (mode === 'net' && window.net?.isHost) {
+    document.getElementById('gameover').style.display = 'none';
+  syncNetBox();
+  if (isNet && window.net?.isHost) {
     window.net.sendStart({ chars: selectedChars });
   }
 }
@@ -758,8 +759,11 @@ function loop() {
     if (mode === 'net' && window.net?.connected) {
       if (window.net.isHost) {
         p2.isBot = false;
-        const p2NetInput = window.net.remoteInput || {
-          left: false, right: false, down: false, jump: false, atk: false, pow: false, dash: false
+        const raw = window.net.remoteInput || {};
+        const p2NetInput = {
+          
+          left: !!raw.left, right: !!raw.right, down: !!raw.down,
+          jump: !!raw.jump, atk: !!raw.atk, pow: !!raw.pow, dash: !!raw.dash
         };
         updateFighter(p1, p2, p1Input);
         updateFighter(p2, p1, p2NetInput);
@@ -772,6 +776,7 @@ function loop() {
           gameOverVisible: document.getElementById('gameover')?.style.display === 'flex'
         });
       } else {
+        p2.isBot = false;
         window.net.sendInput(p1Input);
         if (window.net.snap) window.applySnap(window.net.snap);
         syncPowerBtn();
@@ -782,7 +787,6 @@ function loop() {
       syncPowerBtn();
     }
   }
-
   ctx.save();
   if (shake > 0) { ctx.translate((Math.random() - 0.5) * shake, (Math.random() - 0.5) * shake); shake *= 0.85; }
   drawArena(); drawHUD(); drawComboBadge(p1); drawComboBadge(p2);
@@ -870,7 +874,7 @@ loop();
 
 <script>
 (() => {
-  let peer = null, conn = null, isHost = false;
+  let peer = null, conn = null, isHost = false, roomCode = null;
   const st = (t) => { const e = document.getElementById("netStatus"); if (e) e.textContent = t; };
 
   function packFighter(f) {
@@ -886,10 +890,12 @@ loop();
   window.packFighter = packFighter;
   window.applySnap = (s) => {
     if (!s) return;
+    mode = "net";
     running = !!s.running;
     shake = s.shake ?? shake;
     if (s.p1) Object.assign(p1, s.p1);
     if (s.p2) Object.assign(p2, s.p2);
+    p2.isBot = false;
     const go = document.getElementById("gameover");
     const wt = document.getElementById("winnerText");
     if (wt && typeof s.winnerText === "string") wt.textContent = s.winnerText;
@@ -907,9 +913,17 @@ loop();
     sendStart(payload) { if (conn && conn.open) conn.send({ type: "start", ...payload }); }
   };
 
+  setInterval(() => {
+    if (!isHost && conn && conn.open && window.net.lastInput) {
+      conn.send({ type: "input", input: window.net.lastInput });
+    }
+  }, 60);
+
   const bind = () => {
     conn.on("open", () => {
-      window.net.connected = true; window.net.isHost = isHost;
+      window.net.connected = true;
+      window.net.isHost = isHost;
+      if (!isHost) p2.isBot = false;
       st(isHost ? "host ok" : "guest ok");
     });
     conn.on("data", (d) => {
@@ -927,13 +941,17 @@ loop();
 
   document.getElementById("netCreate")?.addEventListener("click", () => {
     const id = "sb-" + Math.random().toString(36).slice(2, 6);
+    roomCode = id;
     isHost = true; peer = new Peer(id);
     peer.on("open", (code) => st("sala: " + code));
-    peer.on("connection", (c) => { conn = c; bind(); });
+    peer.on("connection", (c) => {
+      if (c.peer === roomCode) return;
+      conn = c; bind();
+    });
   });
   document.getElementById("netJoin")?.addEventListener("click", () => {
     const code = document.getElementById("netCode")?.value.trim();
-    if (!code) return;
+    if (!code || code === roomCode) return;
     isHost = false; peer = new Peer();
     peer.on("open", () => { conn = peer.connect(code); bind(); });
   });
