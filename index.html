@@ -874,7 +874,7 @@ loop();
 
 <script>
 (() => {
-  let peer = null, conn = null, isHost = false, roomCode = null;
+  let peer = null, conn = null, isHost = false, roomCode = null, rxCount = 0;
   const st = (t) => { const e = document.getElementById("netStatus"); if (e) e.textContent = t; };
 
   function packFighter(f) {
@@ -888,6 +888,7 @@ loop();
     };
   }
   window.packFighter = packFighter;
+
   window.applySnap = (s) => {
     if (!s) return;
     mode = "net";
@@ -909,8 +910,12 @@ loop();
       this.lastInput = input;
       if (conn && conn.open) conn.send({ type: "input", input });
     },
-    sendSnap(snap) { if (conn && conn.open) conn.send({ type: "snap", snap }); },
-    sendStart(payload) { if (conn && conn.open) conn.send({ type: "start", ...payload }); }
+    sendSnap(snap) {
+      if (conn && conn.open) conn.send({ type: "snap", snap });
+    },
+    sendStart(payload) {
+      if (conn && conn.open) conn.send({ type: "start", ...payload });
+    }
   };
 
   setInterval(() => {
@@ -919,16 +924,22 @@ loop();
     }
   }, 60);
 
-  const bind = () => {
-    conn.on("open", () => {
+  const bind = (c) => {
+    conn = c;
+    c.on("open", () => {
       window.net.connected = true;
       window.net.isHost = isHost;
-      if (!isHost) p2.isBot = false;
+      if (typeof p2 !== "undefined") p2.isBot = false;
       st(isHost ? "host ok" : "guest ok");
     });
-    conn.on("data", (d) => {
+    c.on("data", (d) => {
       if (!d) return;
-      if (d.type === "input") window.net.remoteInput = d.input;
+      if (d.type === "input") {
+        rxCount++;
+        window.net.remoteInput = d.input || {};
+        if (typeof p2 !== "undefined") p2.isBot = false;
+        if (isHost && rxCount % 15 === 0) st(`host ok (${rxCount})`);
+      }
       if (d.type === "snap") window.net.snap = d.snap;
       if (d.type === "start" && d.chars) {
         selectedChars = { ...d.chars };
@@ -936,24 +947,36 @@ loop();
         startGame("net");
       }
     });
-    conn.on("close", () => { window.net.connected = false; st("desligado"); syncNetBox(); });
+    c.on("close", () => {
+      if (conn !== c) return;
+      window.net.connected = false;
+      st("desligado");
+      if (typeof syncNetBox === "function") syncNetBox();
+    });
   };
 
   document.getElementById("netCreate")?.addEventListener("click", () => {
     const id = "sb-" + Math.random().toString(36).slice(2, 6);
     roomCode = id;
-    isHost = true; peer = new Peer(id);
+    isHost = true;
+    rxCount = 0;
+    if (peer) peer.destroy();
+    peer = new Peer(id);
     peer.on("open", (code) => st("sala: " + code));
     peer.on("connection", (c) => {
       if (c.peer === roomCode) return;
-      conn = c; bind();
+      bind(c);
     });
   });
+
   document.getElementById("netJoin")?.addEventListener("click", () => {
     const code = document.getElementById("netCode")?.value.trim();
     if (!code || code === roomCode) return;
-    isHost = false; peer = new Peer();
-    peer.on("open", () => { conn = peer.connect(code); bind(); });
+    isHost = false;
+    rxCount = 0;
+    if (peer) peer.destroy();
+    peer = new Peer();
+    peer.on("open", () => bind(peer.connect(code, { reliable: true })));
   });
 })();
 </script>
