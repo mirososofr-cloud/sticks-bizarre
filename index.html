@@ -311,6 +311,11 @@ function setBotDifficulty(diff) {
   document.getElementById('diffEasyBtn').classList.toggle('diff-active', diff === 'easy');
   document.getElementById('diffHardBtn').classList.toggle('diff-active', diff === 'hard');
 }
+function syncNetBox() {
+  const box = document.getElementById('netBox');
+  if (!box) return;
+  box.style.display = running ? 'none' : 'flex';
+}
 function openCharSelect(m) {
   pendingMode = m;
   document.getElementById('menu').style.display = 'none';
@@ -321,6 +326,7 @@ function openCharSelect(m) {
   syncCharSelectUI();
   drawPreviewIcons();
   document.getElementById('charSelect').style.display = 'flex';
+  syncNetBox();
 }
 function pickChar(slot, charId) { selectedChars[slot] = charId; syncCharSelectUI(); }
 function syncCharSelectUI() {
@@ -416,15 +422,17 @@ function startGame(selectedMode) {
   document.getElementById('menu').style.display = 'none';
   document.getElementById('charSelect').style.display = 'none';
   document.getElementById('gameover').style.display = 'none';
+    syncNetBox();
   if (mode === 'net' && window.net?.isHost) {
     window.net.sendStart({ chars: selectedChars });
   }
 }
 function backToMenu() {
   running = false;
-    document.getElementById('charSelect').style.display = 'none';
+  document.getElementById('charSelect').style.display = 'none';
   document.getElementById('gameover').style.display = 'none';
   document.getElementById('menu').style.display = 'flex';
+  syncNetBox();
 }
 function addPower(f, amount) { f.power = Math.min(100, f.power + amount); }
 function addPopup(x, y, text, color) { popups.push({ x, y, text, color, life: 48 }); }
@@ -446,6 +454,7 @@ function dealDamage(attacker, defender, baseDmg, kbX, kbY, isPower, stunFrames, 
     const who = attacker.id === 1 ? 'P1' : (p2.isBot ? 'BOT' : 'P2');
     document.getElementById('winnerText').textContent = `${who} (${CHARACTERS[attacker.charId].name}) VENCEU!`;
     document.getElementById('gameover').style.display = 'flex';
+    syncNetBox();
   }
 }
 function tryDash(f) {
@@ -748,6 +757,7 @@ function loop() {
 
     if (mode === 'net' && window.net?.connected) {
       if (window.net.isHost) {
+        p2.isBot = false;
         const p2NetInput = window.net.remoteInput || {
           left: false, right: false, down: false, jump: false, atk: false, pow: false, dash: false
         };
@@ -847,6 +857,7 @@ document.querySelectorAll('.tbtn').forEach((btn) => {
 resizeCanvasCss();
 applyHud();
 drawPreviewIcons();
+syncNetBox();
 loop();
 </script>
 
@@ -883,11 +894,15 @@ loop();
     const wt = document.getElementById("winnerText");
     if (wt && typeof s.winnerText === "string") wt.textContent = s.winnerText;
     if (go) go.style.display = s.gameOverVisible ? "flex" : "none";
+    if (typeof syncNetBox === "function") syncNetBox();
   };
 
   window.net = {
-    connected: false, isHost: false, remoteInput: null, snap: null,
-    sendInput(input) { if (conn && conn.open) conn.send({ type: "input", input }); },
+    connected: false, isHost: false, remoteInput: null, snap: null, lastInput: null,
+    sendInput(input) {
+      this.lastInput = input;
+      if (conn && conn.open) conn.send({ type: "input", input });
+    },
     sendSnap(snap) { if (conn && conn.open) conn.send({ type: "snap", snap }); },
     sendStart(payload) { if (conn && conn.open) conn.send({ type: "start", ...payload }); }
   };
@@ -907,7 +922,7 @@ loop();
         startGame("net");
       }
     });
-    conn.on("close", () => { window.net.connected = false; st("desligado"); });
+    conn.on("close", () => { window.net.connected = false; st("desligado"); syncNetBox(); });
   };
 
   document.getElementById("netCreate")?.addEventListener("click", () => {
