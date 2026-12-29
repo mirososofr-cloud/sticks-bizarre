@@ -1,9 +1,10 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
-<head>
+  <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>Stickman PvP</title>
+  <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
   <style>
     * { box-sizing: border-box; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
     html, body {
@@ -922,6 +923,36 @@ applyHud();
 drawPreviewIcons();
 loop();
 </script>
+  <div id="netBox" style="position:fixed;bottom:10px;left:10px;z-index:9999;background:#111;color:#fff;padding:8px;border-radius:8px;display:flex;gap:6px;flex-wrap:wrap;font-size:12px;">
+  <button id="netCreate" type="button">criar sala</button>
+  <input id="netCode" placeholder="codigo" style="width:95px;color:#000;" />
+  <button id="netJoin" type="button">entrar</button>
+  <span id="netStatus">offline</span>
+  </div>
+  <script>
+(() => {
+  let peer = null, conn = null, isHost = false;
+  const st = (t) => { const e = document.getElementById("netStatus"); if (e) e.textContent = t; };
+  const bind = () => {
+    conn.on("open", () => st(isHost ? "host ok" : "guest ok"));
+    conn.on("data", (d) => { window.remoteNetData = d; });
+  };
+  document.getElementById("netCreate")?.addEventListener("click", () => {
+    const id = "sb-" + Math.random().toString(36).slice(2, 6);
+    isHost = true; peer = new Peer(id);
+    peer.on("open", (code) => st("sala: " + code));
+    peer.on("connection", (c) => { conn = c; bind(); });
+  });
+  document.getElementById("netJoin")?.addEventListener("click", () => {
+    const code = document.getElementById("netCode")?.value.trim();
+    if (!code) return;
+    isHost = false; peer = new Peer();
+    peer.on("open", () => { conn = peer.connect(code); bind(); });
+  });
+  window.netSend = (payload) => { if (conn && conn.open) conn.send(payload); };
+})();
+</script>
+
 </body>
 </html>
 
